@@ -137,6 +137,140 @@ def study_checks(page, paint):
     print('Verified probes, connections, recording practice, export and five viewport widths.', flush=True)
 
 
+def station_checks(page, entry, paint, snap):
+    def jump(path, key):
+        page.goto(entry.as_uri() + "#lab/" + path)
+        page.wait_for_function("key=>result?.trial?.key===key", arg=key)
+        paint()
+        assert page.locator("#world canvas").count()==1
+        assert page.locator("#trialBar [aria-pressed=true]").count()==1
+        assert page.locator("#graph [data-phase]").count()==4
+        assert page.evaluate("result.trial.parts.every(k=>scene.parts().includes(k)&&stationParts[k])")
+        assert page.evaluate("!el('trialBar').hidden && el('sensorBar').hidden")
+        assert not re.search(r"NaN|Infinity|undefined",page.inner_text("#lab"))
+
+    def stage(i):
+        page.click(f'#graph [data-phase="{i}"]')
+        paint()
+        assert page.evaluate("stationFrame(result.trial,playProgress).stage")==i
+        assert not page.evaluate("playing")
+
+    def choose(key, value):
+        page.click(f'#controls [data-key="{key}"][data-opt="{value}"]')
+        paint()
+
+    def pixels():
+        # Compare the renderer alone. DOM labels, buttons and captions must not produce a false positive.
+        return page.locator("#world canvas").screenshot(
+            style="#pins,#trialLive,#sceneNote,#viewTools,#zoomTools{visibility:hidden!important}"
+        )
+
+    scenarios=[
+        ("safety/defib/monitor","recovery","eventScope",1),
+        ("safety/defib/cable","leadTest","foilLead",1),
+        ("safety/defib/sensor","sensorTest","defibUnit",1),
+        ("safety/leakage/single","liquid","analyzer",2),
+        ("safety/leakage/dome","domeLeak","ibpTest",2),
+        ("safety/leakage/whole","wholeLeak","testMonitor",2),
+        ("safety/dielectric","hipot","rainHead",1),
+        ("safety/overpressure","hydraulic","hydraulicSource",1),
+        ("safety/membrane","bubble","bath",2),
+        ("emc/esu/box","esuBox","signalBox",1),
+        ("emc/esu/saline","esuLiquid","pencil",1),
+        ("emc/esd","static","esdGun",1),
+        ("emc/rf","field","antenna",1),
+        ("emc/eft/power","eftPower","burstGen",1),
+        ("emc/eft/long","eftClamp","burstClamp",1),
+        ("emc/cs/power","csPower","cdn",1)
+    ]
+    captures={'recovery':'defib','hipot':'dielectric','esuBox':'electrosurgery'}
+    for path,key,part,step in scenarios:
+        jump(path,key)
+        assert page.locator(f'#partList [data-part="{part}"]').count()==1
+        if key=='bubble':
+            choose('bubbles',1)
+        before=pixels()
+        stage(step)
+        exposed=pixels()
+        assert before!=exposed, (key,"unchanged WebGL canvas")
+        if key in captures:
+            snap(captures[key])
+        if key=='esuBox':
+            assert "3 / 5" in page.inner_text('#trialState')
+            choose("operation",1)
+            assert '100 W' in page.inner_text('#plotTitle')
+            assert exposed!=pixels()
+            choose("isolation",1)
+            assert page.evaluate("result.trial.key==='esuLiquid' && !scene.parts().includes('signalBox')")
+            assert page.evaluate("stationFrame(result.trial,playProgress).stage===1")
+            choose("isolation",0)
+            choose("operation",0)
+        if key=='hipot':
+            stage(2)
+            assert exposed!=pixels()
+            choose('breakdown',1)
+            assert page.locator('#controls [data-key="drift"]').count()==0
+            assert '中止' in page.inner_text('#trialState')
+            choose('breakdown',0)
+        stage(3)
+        assert exposed!=pixels(),(key,'result not visible')
+        page.click(f'#partList [data-part="{part}"]')
+        paint()
+        assert page.evaluate("selectedPart")==part
+        assert page.evaluate("playProgress===1")
+        assert page.locator("#partCard [data-view]").count()==0
+        page.click('#unfocus')
+        assert page.evaluate("!selectedPart && playProgress===1")
+    choose("port",1)
+    assert page.evaluate("result.trial.key==='csExempt'&&!scene.parts().includes('cdn')")
+    jump('safety/defib/sensor','sensorTest')
+    choose('warning',1)
+    assert page.evaluate("result.trial.key==='exception'&&!scene.parts().includes('defibUnit')")
+    choose('target',1)
+    assert page.evaluate("result.trial.key==='leadTest'&&scene.parts().includes('defibUnit')")
+    page.click('[data-station="dielectric"]')
+    assert page.evaluate("result.trial.key==='hipot'")
+    page.click('#reset')
+    assert page.evaluate("result.trial.key==='hipot'")
+    jump('emc/esu/box','esuBox')
+    page.click('#trialToggle')
+    page.wait_for_function("playing && playProgress > .025")
+    page.click('#trialToggle')
+    paused=page.evaluate("playProgress")
+    assert not page.evaluate("playing")
+    page.click('#play')
+    page.wait_for_function("n=>playProgress>n",arg=paused)
+    page.locator("#stationScrub").evaluate(
+        "e=>{e.value=990;e.dispatchEvent(new Event('input',{bubbles:true}))}"
+    )
+    assert page.evaluate("!playing && playProgress===.99")
+    page.click('#play')
+    page.wait_for_function("!playing&&playProgress===1")
+    assert '重播' in page.inner_text('#play')
+    page.click('#play')
+    page.wait_for_function("playing&&playProgress<.25")
+    stage(2)
+    page.click('#record')
+    page.click('#saveRec')
+    assert '切割' in page.inner_text('#dialog')
+    page.click('#close')
+    for width in (1280,1024,820,390,360,320):
+        page.set_viewport_size({'width':width,'height':720})
+        for path,key in [('safety/dielectric','hipot'),('emc/esu/saline','esuLiquid')]:
+            jump(path,key)
+            stage(1)
+            assert page.evaluate("""['trialBar','worktop','guide','graph'].every(k=>
+                el(k).scrollWidth<=el(k).clientWidth+1)"""),(width,key)
+            assert page.evaluate("""el('stationDetail').getBoundingClientRect().bottom<=
+                el('chartBox').getBoundingClientRect().bottom+2"""),(width,key,'clipped caption')
+    page.set_viewport_size({'width':1440,'height':900})
+    page.goto(entry.as_uri()+'#lab/chain')
+    page.wait_for_function("lesson.id==='chain'")
+    page.click('#modelGuide')
+    assert page.evaluate("selectedPart==='source' && !result.trial")
+    print('Verified 18 configurations, changed WebGL frames on 16 active setups, playback, replays and sizing.',flush=True)
+
+
 def check(browser, entry, screenshots):
     context = browser.new_context(offline=True, viewport={"width": 1440, "height": 900})
     errors = []
@@ -157,9 +291,9 @@ def check(browser, entry, screenshots):
             (ROOT / "docs").mkdir(exist_ok=True)
             page.screenshot(path=ROOT / "docs" / (name + ".png"))
 
-    def search_model(term, key):
+    def search_model(term, key, group='三维模型'):
         page.click('[data-tab="search"]')
-        page.select_option("#sourceGroup", label="三维模型")
+        page.select_option("#sourceGroup", label=group)
         page.fill("#query", term)
         best = page.locator(".hit button").first
         assert best.get_attribute("data-lab").endswith("/" + key)
@@ -228,6 +362,9 @@ def check(browser, entry, screenshots):
             assert page.locator("#lab img").count() == 0
             assert not re.search(r"NaN|Infinity", page.inner_text("#lab"))
             paint()
+        station_checks(page, entry, paint, snap)
+        for term,key in [('高频电刀','esuUnit'),('电气耐压仪','hipotUnit'),('除颤试验仪','defibUnit'),('电容耦合夹','burstClamp')]:
+            search_model(term,key,'三维试验台')
         search_model("感压组件", "pad")
         for angle in ("front", "side", "back"):
             page.click(f'[data-angle="{angle}"]')

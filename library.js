@@ -250,6 +250,11 @@ function searchEntries() {
     jig: 'bridge test fixture'
   }
   for (const [id, [title, description]] of Object.entries(partInfo)) {
+    if (Object.hasOwn(stationParts, id)) {
+      const [, , path, terms] = stationParts[id]
+      add('model-' + id, 0, title, '三维试验台', description, path + '/' + id, terms)
+      continue
+    }
     const lab = id === 'scope' ? 'step' : id === 'jig' ? 'bridge' : 'chain'
     add('model-' + id, 0, title + ' · ' + terms[id], '三维模型', description, lab + '/' + id)
   }

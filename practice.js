@@ -301,11 +301,14 @@ function formula() {
   )
 }
 function recordDialog() {
-  const id = lesson.id
+  const t = result.trial
+  const name = t ? lesson.title + ' · ' + t.title : lesson.title
+  const refs = t ? stationRefs(t) : lesson.refs
+  const id = t ? lesson.id + '/' + t.key + '/' + t.title : lesson.id
   const render = () => {
     const detail = notes[id] || {}
     modal(
-      '记录练习 · ' + lesson.title,
+      '记录练习 · ' + name,
       '<p class="tip">仅作培训。自动记录本次参数和模拟值，手填观察单独保存。关闭或刷新页面后清空，离开前请导出。</p>' +
         '<div class="recordForm"><label>参考读数与单位<input id="referenceVal" maxlength="80" value="' +
         esc(detail.ref) +
@@ -356,14 +359,14 @@ function recordDialog() {
       const values = result.values.map(([a, b]) => a + ' ' + b).join(' | ')
       records.push([
         new Date().toLocaleString('zh-CN'),
-        lesson.title,
+        name,
         inputs,
         values,
         r.ref,
         r.obs,
         r.memo,
         result.hint,
-        lesson.refs.map(([k, n]) => collection[k] + ' P' + n).join(' | '),
+        refs.map(([k, n]) => collection[k] + ' P' + n).join(' | '),
         '教学示例，非检测结果'
       ])
       delete notes[id]
@@ -389,6 +392,7 @@ function helpDialog() {
     'IBP Atlas · 使用说明',
     '<h3>先学哪条线？</h3><p>入门先看 01–03。做传感器试验看 04–08，做监护仪整机看 09–11，最后用 12–14 复核防护、EMC 与报警。实验顺序为教学安排，正式验证须核查 201.5.8。</p>' +
       '<h3>操作模型</h3><p>点击标注或模型聚焦。左键拖动旋转，右键拖动平移，滚轮或双指缩放。点“一体式凝胶”看剖面，点“桥臂”看四个压敏电阻，点“分体式隔膜”看拆解。选中部件后用左下角切换正面、侧面和背面。“下一件”沿测量链切换部件，“实验台”返回全景。底部演示沿曲线移动游标或逐项读数。</p>' +
+      '<h3>安全与抗扰度</h3><p>第 12、13 课顶部各有五种试验台。点演示或直接点下方任一阶段，拖动进度条回看。选中仪器后可以近看面板，点“复位”返回全景。电刀可切换切割、电凝和两种隔离位置。模拟时间和台面距离已压缩，实际接线、试验程序及防护措施应查阅适用标准和实验室文件。</p>' +
       '<h3>电桥与接线</h3><p>从“型号对比”核实范围和激励，在“电桥原理”切换菱形与两组分压器。“四线接法”展示转接、接口方向与差分输入。“表笔测点”可点图中端子或用列表选择红黑笔，按读数计算阻抗、对称性与失调。</p>' +
       '<h3>记录清单</h3><p>按主题、版本或条号查看 25 张卡，按需导出记录字段。旧表中同一组温度读数分成三个主题讲解。已读进度存在当前浏览器，专题中的练习读数关闭后重置。</p>' +
       '<h3>回查原文</h3><p>' +

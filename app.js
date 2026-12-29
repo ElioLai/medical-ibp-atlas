@@ -78,7 +78,7 @@ function route(tab, id = lesson.id) {
 function showPage() {
   if (el('dialog').open) closeModal()
   stopPlay()
-  const [name, id, focus, detail] = location.hash.slice(1).split('/')
+  const [name, id, focus, detail, item] = location.hash.slice(1).split('/')
   currentTab = ['lab', 'rules', 'map', 'search', 'quiz'].includes(name) ? name : 'lab'
   const nextLesson = lessons.find((l) => l.id === id)
   if (nextLesson && nextLesson !== lesson) {
@@ -101,8 +101,10 @@ function showPage() {
   if (currentTab === 'lab') {
     if (['pad', 'dome', 'split'].includes(focus)) design = 'split'
     if (['gel', 'channel', 'die', 'vent', 'section', 'chip'].includes(focus)) design = 'gel'
+    openStation(lesson.id, focus, detail)
     mountLesson()
-    if (scene.parts().includes(focus)) selectPart(focus)
+    const model = result.trial ? item || detail : focus
+    if (scene.parts().includes(model)) selectPart(model)
     if (['section', 'split'].includes(focus)) setView('explode')
     if (focus === 'chip' && scene.webgl) setView('chip')
     if (studyTabs.includes(focus)) studyDialog(focus, detail)
@@ -144,6 +146,22 @@ function menu() {
       .join('') +
     '<div class="menuNote">仅用于非临床台架培训。模拟值不作为检测结果。<br>正式判定请核对适用版本与原文。</div>'
 }
+function mountRig() {
+  selectedPart = ''
+  const t = result.trial
+  buildStationBar(t)
+  const links = t ? stationRefs(t) : lesson.refs
+  el('citations').innerHTML = compareBtn(links, 'data-pair-lesson="1"') + links.map(cite).join('')
+  el('sceneNote').textContent = t ? '缩尺模拟 · 不作实际接线依据' : sceneTip('bench')
+  scene.mount(lesson.rig, params(), result, design)
+  $$('[data-design]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.design === design))
+  el('viewSwitch').querySelector('[data-view="explode"]').textContent = design === 'gel' ? '剖视' : '拆解'
+  const ids = scene.parts()
+  if (!t) ids.sort((a, b) => Object.keys(partInfo).indexOf(a) - Object.keys(partInfo).indexOf(b))
+  el('partList').innerHTML = ids
+    .map((id) => '<button data-part="' + id + '">' + (partNames[id] || partInfo[id][0]) + '</button>')
+    .join('')
+}
 function mountLesson() {
   const index = lessons.indexOf(lesson)
   menu()
@@ -157,19 +175,8 @@ function mountLesson() {
   ][lesson.group]
   el('next').textContent = index === lessons.length - 1 ? '综合练习 →' : '下一课 →'
   el('summary').textContent = lesson.aim
-  selectedPart = ''
-  el('sceneNote').textContent = sceneTip('bench')
   result = experiment().calc(params())
-  scene.mount(lesson.rig, params(), result, design)
-  el('chipZoom').hidden = design !== 'gel'
-  $$('[data-design]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.design === design))
-  el('viewSwitch').querySelector('[data-view="explode"]').textContent = design === 'gel' ? '剖视' : '拆解'
-  el('partList').innerHTML = scene
-    .parts()
-    .sort((a, b) => Object.keys(partInfo).indexOf(a) - Object.keys(partInfo).indexOf(b))
-    .map((id) => '<button data-part="' + id + '">' + (partNames[id] || partInfo[id][0]) + '</button>')
-    .join('')
-  el('citations').innerHTML = compareBtn(lesson.refs, 'data-pair-lesson="1"') + lesson.refs.map(cite).join('')
+  mountRig()
   el('modelGuide').hidden = !scene.webgl
   el('guide').scrollTop = 0
   renderText()
@@ -196,29 +203,36 @@ function renderText() {
             '俯视膜片，四个压敏电阻组成全桥。正压时 R1、R4 阻值下降，R2、R3 上升。两个中点向相反方向变化，差分信号增大。点击“电桥原理”核对同一组编号。图中线路为功能示意，位置和形变量经过放大。'
           ]
         : partInfo[selectedPart]
+    const links = result.trial ? stationRefs(result.trial) : partRefs(selectedPart)
+    const views = result.trial
+      ? ''
+      : '<div class="modelViews"><button data-view="sensor">装配全图</button><button data-view="explode">' +
+        (design === 'gel' ? '剖视全图' : '拆解全图') +
+        '</button>' +
+        partAction(selectedPart) +
+        '</div>'
     el('partCard').innerHTML =
       '<div class="row"><b>' +
-      name +
+      esc(name) +
       '</b><button id="unfocus">返回全景</button></div><p>' +
-      body +
-      '</p><div class="modelViews"><button data-view="sensor">装配全图</button><button data-view="explode">' +
-      (design === 'gel' ? '剖视全图' : '拆解全图') +
-      '</button>' +
-      partAction(selectedPart) +
-      '</div>' +
-      partRefs(selectedPart).map(cite).join('')
+      esc(body) +
+      '</p>' +
+      views +
+      links.map(cite).join('')
     el('unfocus').onclick = () => setView('bench')
   }
 }
 function selectPart(id) {
-  if (!partInfo[id]) return
-  stopPlay()
+  if (!partInfo[id] || !scene.parts().includes(id)) return
+  if (result.trial) {
+    if (playing) stopPlay(true)
+  } else stopPlay()
   selectedPart = id
   scene.focus(id)
   renderText()
   if (innerWidth > 800) el('guide').scrollTop = 0
   if (!scene.webgl) return
-  const isSensor = !['source', 'monitor', 'scope', 'jig'].includes(id)
+  const isSensor = !result.trial && !['source', 'monitor', 'scope', 'jig'].includes(id)
   const views = isSensor
     ? [
         ['front', '正面'],
@@ -243,10 +257,14 @@ function selectPart(id) {
     '">下一件 →</button>'
 }
 function setView(mode) {
-  stopPlay()
+  if (result.trial) {
+    mode = 'bench'
+    if (playing) stopPlay(true)
+  } else stopPlay()
   selectedPart = mode === 'chip' ? 'die' : ''
   scene.setView(mode)
-  el('sceneNote').textContent = sceneTip(mode)
+  if (result.trial) scene.sample(playProgress)
+  el('sceneNote').textContent = result.trial ? '缩尺模拟 · 不作实际接线依据' : sceneTip(mode)
   if (mode === 'chip') {
     el('sceneNote').innerHTML =
       lesson.id === 'chain'
@@ -324,7 +342,12 @@ function buildControls() {
 }
 function refresh() {
   const p = params()
+  const previous = result?.trial?.key
   result = experiment().calc(p)
+  if (result.trial && result.trial.key !== previous) {
+    mountRig()
+    renderText()
+  }
   el('readout').innerHTML = result.values
     .map(([k, v]) => '<div><small>' + esc(k) + '</small><b>' + esc(v) + '</b></div>')
     .join('')
@@ -332,8 +355,9 @@ function refresh() {
   el('hint').textContent = result.hint
   graphLayout(result.graph)
   scene.update(p, result)
+  if (result.trial && playProgress > 0) scene.sample(playProgress)
   el('play').disabled = !!result.graph.empty
-  el('summary').textContent = lesson.aim
+  if (!result.trial) el('summary').textContent = lesson.aim
   syncChipPresets()
 }
 function syncChipPresets() {
@@ -345,7 +369,9 @@ function syncChipPresets() {
 el('controls').oninput = (e) => {
   const s = e.target
   if (s.type !== 'range') return
-  stopPlay()
+  if (result.trial) {
+    if (playing) stopPlay(true)
+  } else stopPlay()
   const key = s.dataset.key,
     p = params()
   p[key] = Number(s.value)
@@ -359,7 +385,8 @@ el('controls').oninput = (e) => {
 el('controls').onclick = (e) => {
   const b = e.target.closest('button')
   if (!b) return
-  stopPlay()
+  if (!result.trial || ['target', 'boundary', 'warning', 'port'].includes(b.dataset.key)) stopPlay()
+  else if (playing) stopPlay(true)
   const p = params()
   if (b.dataset.action === 'table') return pointTable()
   if (b.dataset.action === 'bridge') return bridgeDialog()
@@ -371,6 +398,9 @@ el('controls').onclick = (e) => {
   if (b.dataset.opt !== undefined) {
     const key = b.dataset.key
     p[key] = Number(b.dataset.opt)
+    if (result.trial && ['target', 'isolation', 'boundary', 'port'].includes(key)) {
+      history.replaceState(null, '', stationPermalink(result.trial, p))
+    }
     if (key === 'steady' && !p.steady) p.pressure = Math.max(30, Math.min(260, p.pressure))
     if (key === 'preset') [p.fn, p.d] = presets[p.preset]
     if (key === 'event' && lesson.id === 'alarm') p.priority = p.event === 2 ? 2 : 1
@@ -385,13 +415,15 @@ function stopPlay(pause = false) {
   cancelAnimationFrame(frame)
   if (pause) {
     el('play').textContent = '▶ 继续'
+    if (result?.trial) syncStation(result.trial, playProgress)
     return
   }
   if (hadProgress) scene.sample(-1)
   playProgress = 0
   playCursor(-1)
   el('play').textContent = '▶ 演示'
-  el('summary').textContent = lesson.aim
+  if (result?.trial) syncStation(result.trial, 0)
+  else el('summary').textContent = lesson.aim
   $$('#graph .steps span').forEach((s) => (s.style.outline = ''))
 }
 function play() {
@@ -400,14 +432,16 @@ function play() {
     return
   }
   if (el('graphRead')) el('graphRead').hidden = true
+  if (result.trial && playProgress >= 1) playProgress = 0
   playing = true
   el('play').textContent = 'Ⅱ 暂停'
   let last = performance.now(),
     lastIndex = -1,
     lastFrame = -Infinity
+  const duration = result.trial ? (result.trial.repetitions === 5 ? 15000 : 10500) : 7500
   function tick(t) {
     if (!playing) return
-    playProgress = Math.min(1, playProgress + ((t - last) * Number(el('speed').value)) / 7500)
+    playProgress = Math.min(1, playProgress + ((t - last) * Number(el('speed').value)) / duration)
     const progress = playProgress
     last = t
     const g = result.graph
@@ -415,7 +449,13 @@ function play() {
       scene.sample(progress)
       lastFrame = t
     }
-    if (g.steps) {
+    if (g.trial) {
+      if (t - lastFrame >= 50 || progress >= 1) {
+        scene.sample(progress)
+        syncStation(g.trial, progress)
+        lastFrame = t
+      }
+    } else if (g.steps) {
       const index = Math.min(g.steps.length - 1, Math.floor(progress * g.steps.length))
       $$('#graph .steps span').forEach((s, i) => (s.style.outline = i === index ? '2px solid #1676dc' : ''))
       el('summary').textContent = index + 1 + ' / ' + g.steps.length + '　' + g.steps[index]
@@ -443,17 +483,41 @@ function play() {
       if (el('graph').labels) el('summary').textContent = el('graph').labels(progress)
     }
     if (progress < 1) frame = requestAnimationFrame(tick)
-    else stopPlay()
+    else if (g.trial) {
+      playing = false
+      el('play').textContent = '↻ 重播'
+      syncStation(g.trial, 1)
+    } else stopPlay()
   }
   frame = requestAnimationFrame(tick)
 }
 el('play').onclick = play
+el('trialToggle').onclick = play
+el('trialBar').onclick = (e) => {
+  const b = e.target.closest('[data-station]')
+  if (!b) return
+  stopPlay()
+  openStation(lesson.id, b.dataset.station)
+  history.replaceState(null, '', stationPermalink(experiment().calc(params()).trial, params()))
+  mountLesson()
+}
+el('graph').addEventListener('input', (e) => {
+  if (e.target.id === 'stationScrub') seekStation(Number(e.target.value) / 1000)
+})
+el('graph').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-phase]')
+  if (b && result.trial) seekStation(stationStep(result.trial, Number(b.dataset.phase)))
+})
 el('catalog').onclick = () => el('workspace').classList.toggle(innerWidth <= 1050 ? 'open' : 'closed')
 el('brand').onclick = () => route('lab')
 el('reset').onclick = () => {
   stopPlay()
   function reset() {
     settings[lesson.id] = structuredClone(experiment().init)
+    if (result.trial) {
+      openStation(lesson.id, result.trial.route)
+      history.replaceState(null, '', stationPermalink(result.trial, params()))
+    }
     mountLesson()
   }
   if (lesson.id === 'accuracy' && Object.keys(params().rows).length) {
@@ -486,7 +550,7 @@ el('caseBtn').onclick = () => {
   quickQuiz()
 }
 el('investigate').onclick = () => showCase()
-el('modelGuide').onclick = () => selectPart('source')
+el('modelGuide').onclick = () => selectPart(result.trial ? scene.parts()[0] : 'source')
 el('help').onclick = () => {
   stopPlay()
   helpDialog()
@@ -537,6 +601,17 @@ document.addEventListener('click', (e) => {
     mountLesson()
     setView('explode')
   }
+  if (d.study === 'survey' && result?.trial && b.closest('#trialBar')) {
+    const topic = {
+      leadTest: 'cable',
+      sensorTest: 'defib',
+      exception: 'defib',
+      recovery: 'defib',
+      bubble: 'defib'
+    }
+    studyDialog('survey', topic[result.trial.key] || (lesson.id === 'emc' ? 'emc' : 'leak'))
+    return
+  }
   if (d.study)
     studyDialog(
       d.study === 'bridge'
@@ -563,7 +638,7 @@ document.addEventListener('click', (e) => {
   if (d.case !== undefined) showCase(Number(d.case))
   if (d.pairLesson) {
     stopPlay()
-    pairReader(lesson.refs)
+    pairReader(result?.trial ? stationRefs(result.trial) : lesson.refs)
   }
   if (d.pairRule !== undefined) pairReader(comparisons[Number(d.pairRule)].cells)
 })

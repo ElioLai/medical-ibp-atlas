@@ -21,6 +21,22 @@
 
 每课有入门、布置、原理和排查四层讲解。另有 24 个规则对照专题、8 个故障推演及随堂自测。练习记录、逐点表格和复习清单均可导出 CSV。
 
+## 除颤、电刀和耐压仪
+
+第 12、13 课各有五种三维试验台。点击「演示」看仪器变化，也可以点阶段按钮或拖动进度条停在指定画面。选中仪器可以放大面板，切换正面、斜视或俯视。
+
+| 进入试验台 | 观察重点 |
+| --- | --- |
+| [整机除颤](https://eliolai.github.io/medical-ibp-atlas/#lab/safety/defib/monitor) · [传感器](https://eliolai.github.io/medical-ibp-atlas/#lab/safety/defib/sensor) · [电缆](https://eliolai.github.io/medical-ibp-atlas/#lab/safety/defib/cable) | 整机看示波器事件、压力恢复和保持。后两项分别看试后复测和外被金属箔。 |
+| [漏电流](https://eliolai.github.io/medical-ibp-atlas/#lab/safety/leakage) · [电气耐压](https://eliolai.github.io/medical-ibp-atlas/#lab/safety/dielectric) | 在安规分析仪核对测量边界，再看意外受潮、耐压检查和同压力下偏置复核。 |
+| [液路过压](https://eliolai.github.io/medical-ibp-atlas/#lab/safety/overpressure) · [隔膜泄漏](https://eliolai.github.io/medical-ibp-atlas/#lab/safety/membrane) | 看压力表指针、正负压力循环和水中的气泡。 |
+| [高频电刀](https://eliolai.github.io/medical-ibp-atlas/#lab/emc/esu/box) · [传感器端隔离](https://eliolai.github.io/medical-ibp-atlas/#lab/emc/esu/saline) | 比较切割和电凝，辨认电刀笔、金属板、中性电极 N，切换电气模拟盒与盐水静压装置。 |
+| [静电放电](https://eliolai.github.io/medical-ibp-atlas/#lab/emc/esd) · [射频辐射](https://eliolai.github.io/medical-ibp-atlas/#lab/emc/rf) · [脉冲群](https://eliolai.github.io/medical-ibp-atlas/#lab/emc/eft/long) · [传导射频](https://eliolai.github.io/medical-ibp-atlas/#lab/emc/cs/power) | 区分持续运行、暂时降级与特定端口的适用性，核对运行模式和存储数据。 |
+
+[![高频手术设备模拟干扰，监护仪显示扰动](docs/electrosurgery.png)](https://eliolai.github.io/medical-ibp-atlas/#lab/emc/esu/box)
+
+模型缩短了台面距离和演示时间，省略实际保护电路与部分连接。仪器面板用于辨认设备和观察现象。请按授权标准、受试产品文件和实验室批准程序确定试验配置与判据。
+
 ## 从传压界面到四根线
 
 [一体式剖面](https://eliolai.github.io/medical-ibp-atlas/#lab/chain/section)展示液路、保护凝胶、硅膜片和大气参考孔。拖动旋转，点击标注聚焦。切到[分体式拆解](https://eliolai.github.io/medical-ibp-atlas/#lab/chain/split)，对照透明流路和感压座。用[型号对比](https://eliolai.github.io/medical-ibp-atlas/#lab/chain/specs)查 NPC-100/120、CPJ840J6 和 1620 的适用范围及电气指标。
@@ -51,6 +67,8 @@ YY 0781—2025 实施日期为 2028 年 10 月 1 日。做具体项目时，请�
 
 接口资料可核对 [Digitimer NL108A 第 1–2 页](https://www.digitimer.com/wp-content/uploads/2019/10/NL108A-Pressure-Amplifier.pdf#page=1)和 [Philips MR400 第 388 个 PDF 页面](https://www.documents.philips.com/assets/Instruction%20for%20Use/20210714/80d8544b18344c1da98fad6500f4166e.pdf#page=388)。旧版标准的采用关系见 YY 0781—2010 前言和 [ANSI/AAMI BP22:1994 (R2016) 目录](https://webstore.ansi.org/standards/aami/ANSIAAMIBP221994R2016-1729604)。
 
+安全场景按 [GB 9706.1—2020](https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=74E8A9884B75808BF9369E2E25196F53) 与两份专用标准的适用要求区分对象。
+
 本项目仅用于非临床培训。模型、波形、计算和案例是教学示例，不能用于临床决策或直接出具检测结论。仓库不提供标准全文、原页、内部记录或实拍素材。进度保存在当前浏览器中，应用不会上传练习数据。
 
 ## 构建与检查
@@ -69,5 +87,7 @@ node tools/test-calculations.cjs
 本项目采用 **[MIT + Commons Clause 1.0](LICENSE)**。允许个人和企业内部使用、修改、分享，也允许集成到主要价值独立于本软件的商业产品中。禁止直接销售或换名销售本软件，禁止对价值全部或主要来自本软件功能的产品或服务收费。分发时请保留版权声明与完整许可条件。
 
 Internal business use and commercial integration into independently valuable products are allowed. Direct resale and charging for products or services whose value derives entirely or substantially from this software are prohibited. Retain the full license and copyright notices.
+
+除颤试验仪外壳、端口和旋钮复用自 [Medical Defib Atlas](https://github.com/ElioLai/medical-defib-atlas)，详见[原项目许可](vendor/defib-atlas.LICENSE.txt)。有创压专用场景、面板与时间演示在本项目中实现。
 
 仪器与场景中的部分模型改编自 [Medical Alarm Atlas](https://github.com/ElioLai/medical-alarm-atlas) 和 [Medical EMC Atlas](https://github.com/ElioLai/medical-emc-atlas)。各自许可见 [Alarm Atlas](vendor/alarm-atlas.LICENSE.txt)、[EMC Atlas](vendor/emc-atlas.LICENSE.txt) 和 [Three.js](vendor/three.LICENSE.txt)。标准及其名称归各权利人所有。

@@ -3,6 +3,7 @@ function graphLayout(g) {
   const host = el('graph')
   el('plotTitle').textContent = g.title || '读数复核'
   el('legend').innerHTML = ''
+  if (g.trial) return stationGraph(host, g.trial)
   if (g.empty) {
     host.innerHTML = '<div class="empty">' + esc(g.empty) + '</div>'
     return

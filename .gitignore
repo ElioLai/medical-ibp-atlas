@@ -23,6 +23,9 @@
 !/docs/section.png
 !/docs/chip.png
 !/docs/bridge.png
+!/docs/defib.png
+!/docs/dielectric.png
+!/docs/electrosurgery.png
 /models/*
 !/models/*.js
 /vendor/*

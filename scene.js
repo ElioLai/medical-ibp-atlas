@@ -1,4 +1,5 @@
 const partInfo = {
+  ...stationParts,
   source: [
     '压力源与参考读数',
     '观察已知输入。压力源的设定值、参考系统实际读数和被测示值是三件事。参考系统也需要量程、带宽与校准证据。'
@@ -93,13 +94,13 @@ function createScene(onSelect) {
   function mount(type, p, result, design) {
     params = p
     out = result
-    const key = type + '/' + design
+    const key = type + '/' + (result.trial?.key || design)
     inline = design === 'gel'
     if (key !== kind) {
       if (release) release()
       kit?.detach(root)
       kit = createModelKit(root)
-      rig = makeRig(kit, type, design)
+      rig = result.trial ? makeSafetyRig(kit, result.trial) : makeRig(kit, type, design)
       kind = key
       release = EMCLab.lightLab(scene, false)
       btns = {}
@@ -122,7 +123,13 @@ function createScene(onSelect) {
     const bench = view === 'bench'
     rig.layout(view, out?.height || 0)
     rig.update(params, out)
-    if (bench) {
+    if (out.trial) {
+      yaw = 0.085
+      pitch = 0.295
+      fitWidth = 1.74
+      fitHeight = out.trial.key === 'hipot' ? 0.84 : 0.766
+      aim.set(0, out.trial.key === 'hipot' ? 1.014 : out.trial.key === 'recovery' ? 0.985 : 0.949, 0.018)
+    } else if (bench) {
       yaw = 0.255
       pitch = 0.322
       fitWidth = 1.88
@@ -231,9 +238,30 @@ function createScene(onSelect) {
           y > h ||
           (active !== '' && id !== active)
         if (pin.hidden) continue
-        const below = ['pad', 'cable', 'die', 'vent'].includes(id)
+        const below = part.below || ['pad', 'cable', 'die', 'vent'].includes(id)
         let dx = 0,
           dy = below ? 31 : -32
+        if (id === 'hipotUnit') dx = compact ? 24 : 48
+        if (id === 'neutralPlate') {
+          dx = compact ? 65 : 100
+          dy = -9
+        }
+        if (id === 'saline' && out.trial?.key === 'recovery') {
+          dx = compact ? -21 : -37
+          dy = -43
+        }
+        if (id === 'ibpTest' && out.trial?.key === 'bubble') {
+          dx = compact ? 55 : 87
+          dy = 0
+        }
+        if (id === 'rainHead') {
+          dx = compact ? -51 : -91
+          dy = -28
+        }
+        if (id === 'ibpTest' && out.trial?.key === 'domeLeak') {
+          dx = 0
+          dy = 46
+        }
         if (id === 'valve') dx = compact ? 0 : -15
         if (id === 'dome') dx = 18
         if (id === 'gel') {
@@ -409,8 +437,10 @@ function createScene(onSelect) {
 function fallbackScene(host, onSelect) {
   let view = 'bench',
     type = 'bench',
-    inline = true
+    inline = true,
+    trial = null
   function parts() {
+    if (trial) return [...trial.parts]
     return [
       'source',
       'valve',
@@ -421,7 +451,9 @@ function fallbackScene(host, onSelect) {
   }
   function draw() {
     host.innerHTML =
-      '<div class="fallback"><b>测量链示意 · 当前浏览器未提供 WebGL</b>' +
+      '<div class="fallback"><b>' +
+      (trial ? trial.title : '测量链示意') +
+      ' · 当前浏览器未提供 WebGL</b>' +
       parts()
         .map((id) => '<button data-part="' + id + '">' + partInfo[id][0] + '</button>')
         .join(' → ') +
@@ -431,6 +463,7 @@ function fallbackScene(host, onSelect) {
   return {
     mount(t, p, out, design) {
       type = t
+      trial = out.trial
       inline = design === 'gel'
       draw()
     },
@@ -440,7 +473,12 @@ function fallbackScene(host, onSelect) {
       view = v
       draw()
     },
-    update() {},
+    update(p, out) {
+      if (out.trial) {
+        trial = out.trial
+        draw()
+      }
+    },
     reset: draw,
     draw,
     focus() {},

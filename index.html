@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="library.css">
 <link rel="stylesheet" href="transducers.css">
+<link rel="stylesheet" href="stations.css">
 </head>
 <body>
 <header>
@@ -41,7 +42,9 @@
     <button data-study="survey" aria-label="记录清单">记录<span>清单</span></button>
     <button data-study="bridge" class="wireEntry"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 2 2 10l8 8 8-8Z M10 0v4m0 12v4M0 10h5m10 0h5"/><circle cx="10" cy="10" r="2.5"/></svg>电桥与接线</button>
    </div>
+   <div id="trialBar" role="group" aria-label="切换试验台" hidden></div>
    <div id="stage">
+    <div id="trialLive" hidden><button id="trialToggle" aria-label="播放演示">▶</button><b id="trialState"></b></div>
     <div id="world"></div><div id="pins"></div>
     <div id="viewSwitch" class="seg">
      <button data-view="bench">实验台</button><button data-view="sensor">传感器</button><button data-view="explode">剖视</button><button data-view="chip" id="chipZoom">桥臂</button>
@@ -89,9 +92,19 @@
 <script src="models/chip.js"></script>
 <script src="models/gel.js"></script>
 <script src="models/bench.js"></script>
+<script src="models/station-kit.js"></script>
+<script src="models/defib.js"></script>
+<script src="models/safety-meters.js"></script>
+<script src="models/safety-apparatus.js"></script>
+<script src="models/electrosurgery.js"></script>
+<script src="models/emc-surfaces.js"></script>
+<script src="models/port-immunity.js"></script>
+<script src="models/safety.js"></script>
+<script src="station-ui.js"></script>
 <script src="scene.js"></script>
 <script src="courses.js"></script>
 <script src="math.js"></script>
+<script src="safety-labs.js"></script>
 <script src="experiments.js"></script>
 <script src="charts.js"></script>
 <script src="rules.js"></script>

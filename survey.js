@@ -118,6 +118,13 @@ function mountSurvey(host, focus) {
     if (keepFocus) navItem.focus({ preventScroll: true })
     const n = visible.indexOf(v)
     const related = lessons.find((l) => l.id === v.lab)
+    const practicePath = {
+      isolation: 'safety/leakage/single',
+      leak: 'safety/leakage/single',
+      defib: 'safety/defib/sensor',
+      cable: 'safety/defib/cable',
+      emc: 'emc/esu'
+    }
     const refs = []
     if (v.before) refs.push(['old', v.before, '旧版依据'])
     if (v.now) refs.push(['s', v.requirement, '要求'])
@@ -140,7 +147,7 @@ function mountSurvey(host, focus) {
     <h4>如何复核</h4><p>${v.review}</p>
     <div class="studySources">${refs.map(cite).join('')}</div>
     <div class="surveyJumps">${target ? `<button class="primary" data-survey="exercise">${studySections[target]} →</button>` : ''}
-    ${navButton(v.lab, related.title)}</div>
+    ${navButton(practicePath[v.key] || v.lab, related.title)}</div>
     <div class="surveyMove"><button data-survey="prev" ${n === 0 ? 'disabled' : ''}>← 上一项</button>
     <button data-survey="read" aria-pressed="${checked}">${checked ? '✓ 已读' : '标为已读'}</button>
     <button data-survey="next" ${n === visible.length - 1 ? 'disabled' : ''}>下一项 →</button></div>`

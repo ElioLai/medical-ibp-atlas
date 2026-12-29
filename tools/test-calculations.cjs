@@ -5,6 +5,7 @@ const path = require('node:path')
 const assert = require('node:assert/strict')
 const files = [
   'math.js',
+  'safety-labs.js',
   'experiments.js',
   'courses.js',
   'rules.js',
@@ -17,6 +18,9 @@ const source = files.map((file) => fs.readFileSync(path.resolve(__dirname, '..',
 const {
   Physics: P,
   experiments: ex,
+  stationFrame,
+  stationStep,
+  stationRoutes,
   lessons,
   investigations,
   comparisons,
@@ -25,7 +29,7 @@ const {
   formatCapture
 } = vm.runInNewContext(
   source +
-    '\n;({Physics,experiments,lessons,investigations,comparisons,BridgeCircuit,surveyItems,formatCapture})',
+    '\n;({Physics,experiments,stationFrame,stationStep,stationRoutes,lessons,investigations,comparisons,BridgeCircuit,surveyItems,formatCapture})',
   {}
 )
 function near(a, b, tolerance = 1e-8) {
@@ -174,3 +178,101 @@ console.log(
     investigations.length +
     ' cases and numerical boundaries.'
 )
+
+// Explicitly exercise the separately mounted fixtures and the limits between stages.
+const stationKeys = new Set()
+const rigCases = {
+  safety: [
+    { target: 0 },
+    { target: 0, warning: 1 },
+    { target: 1 },
+    { target: 2 },
+    { test: 1, boundary: 0 },
+    { test: 1, boundary: 1 },
+    { test: 1, boundary: 2 },
+    { test: 2 },
+    { test: 2, breakdown: 1 },
+    { test: 2, drift: 1 },
+    { test: 3 },
+    { test: 3, negative: 1 },
+    { test: 4, bubbles: 1 }
+  ],
+  emc: [
+    { event: 0 },
+    { event: 1 },
+    { event: 1, operation: 1 },
+    { event: 1, isolation: 1 },
+    { event: 1, isolation: 1, operation: 1 },
+    { event: 2 },
+    { event: 3, port: 0 },
+    { event: 3, port: 1 },
+    { event: 4, port: 0 },
+    { event: 4, port: 1 }
+  ]
+}
+for (const [id, cases] of Object.entries(rigCases)) {
+  const routes = new Set()
+  for (const override of cases) {
+    const { trial: t, graph, values } = check(id, override)
+    stationKeys.add(t.key)
+    routes.add(t.route)
+    assert.equal(graph.trial, t)
+    assert.equal(values.length, 3)
+    assert.equal(t.phases.length, 4)
+    assert.equal(new Set(t.parts).size, t.parts.length)
+    const frames = t.phases.map((_, i) => stationFrame(t, stationStep(t, i)))
+    frames.forEach((frame, i) => assert.equal(frame.stage, i))
+    assert.equal(frames[0].at, 0)
+    assert.equal(frames[3].at, 1)
+    let last = null,
+      cycles = 0
+    for (let ix = 0; ix <= 1000; ix++) {
+      const f = stationFrame(t, ix / 1000)
+      assert(f.display === null || Number.isFinite(f.display))
+      assert(Number.isFinite(f.load) && f.fraction >= 0 && f.fraction <= 1)
+      assert(!/undefined|NaN|Infinity/.test(f.status))
+      if (f.active && !last?.active) cycles++
+      if (last) assert(f.count >= last.count)
+      last = f
+    }
+    if (t.repetitions > 1) assert.equal(cycles, t.repetitions)
+    if (['exception', 'csExempt'].includes(t.key)) assert.equal(cycles, 0)
+    if (t.key === 'hydraulic') near(frames[1].load, override.negative ? -50 : 500)
+    if (t.key === 'recovery') {
+      assert.equal(frames[0].display, 100)
+      assert.equal(frames[1].display, null)
+      assert.equal(frames[2].display, 112)
+    }
+    if (t.route === 'esu') {
+      assert(t.parts.includes('signalBox') !== t.parts.includes('saline'))
+      assert(!t.parts.includes('signalBox') || !t.parts.includes('ibpTest'))
+      assert.equal(cycles, 5)
+      assert.equal(frames[1].display, null)
+      assert.equal(frames[2].display, 100)
+    }
+    if (t.key === 'hipot') {
+      assert.equal(frames[1].display, null)
+      assert.equal(frames[2].display, null)
+      assert.equal(frames[3].display, t.breakdown ? null : t.drift ? 105 : 100)
+    }
+  }
+  assert.deepEqual([...routes].sort(), Array.from(stationRoutes[id], ([route]) => route).sort())
+}
+assert.equal(stationKeys.size, 18)
+assert.equal(check('safety', { target: 0, warning: 1 }).trial.parts.includes('defibUnit'), false)
+assert.equal(check('safety', { target: 1, warning: 1 }).trial.repetitions, 5)
+assert.equal(check('safety', { target: 2, delay: 10.5 }).warn, true)
+assert.equal(check('safety', { target: 2, delta: 21 }).warn, true)
+assert.equal(check('safety', { test: 2, breakdown: 1 }).warn, true)
+assert.equal(check('safety', { test: 2, drift: 1 }).warn, true)
+assert.equal(check('safety', { test: 4, bubbles: 1 }).warn, true)
+assert.equal(check('emc', { event: 1, delay: 10 }).warn, false)
+assert.equal(check('emc', { event: 1, delay: 10.5 }).warn, true)
+assert.equal(check('emc', { event: 1, missing: 1 }).warn, true)
+assert.equal(check('emc', { event: 0, mode: 1 }).warn, true)
+assert.equal(check('emc', { event: 2, delay: 15 }).warn, false)
+assert.equal(check('emc', { event: 2, error: 1 }).warn, true)
+assert.equal(check('emc', { event: 3, delay: 11, port: 0 }).warn, false)
+assert.equal(check('emc', { event: 3, delay: 11, port: 1 }).warn, true)
+assert.equal(check('emc', { event: 4, port: 1, error: 1 }).trial.parts.includes('cdn'), false)
+console.log('Verified 10 safety and EMC stations, 18 configurations and four stages per scenario.')

@@ -1,0 +1,296 @@
+#trialBar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 10px;
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
+#trialBar button {
+  padding: 6px 13px;
+  background: var(--soft);
+  border: 1px solid transparent;
+  color: #3d5673;
+  font-weight: 600;
+  font-size: 13px;
+  white-space: nowrap;
+}
+#trialBar button:hover {
+  color: var(--deep);
+  border-color: #a7c7ed;
+}
+#trialBar button[aria-pressed='true'] {
+  color: white;
+  background: var(--blue);
+}
+#trialBar .trialRecords {
+  background: white;
+  color: var(--blue);
+  border-color: var(--line);
+  margin-left: 6px;
+}
+.trial #viewSwitch {
+  display: none;
+}
+#trialLive {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  left: 14px;
+  top: 14px;
+  border: 1px solid #bcd2e5;
+  background: #fffffff2;
+  border-radius: 22px;
+  font-size: 12px;
+  color: var(--deep);
+  padding: 3px 11px 3px 3px;
+  gap: 7px;
+  pointer-events: none;
+}
+#trialLive button {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  background: #e3f0ff;
+  color: var(--blue);
+  font-size: 12px;
+  pointer-events: auto;
+  border-radius: 50%;
+}
+#trialLive button:hover {
+  color: white;
+  background: var(--blue);
+}
+#trialLive.active {
+  color: #914907;
+  border-color: #e8bb71;
+}
+#trialLive.active button {
+  color: #974900;
+  background: #fff1cc;
+}
+#trialLive.flag {
+  color: #a53c10;
+  border-color: #fac39e;
+}
+.trial #sceneNote {
+  background: #ffffffdb;
+  padding: 2px 7px;
+  border-radius: 6px;
+}
+.trial #partList button {
+  padding: 4px 8px;
+}
+.trial #readout {
+  background: #f6f9fc;
+}
+.trial #chartBox .row {
+  align-items: center;
+}
+.trial #legend {
+  font-size: 11.5px;
+}
+.stationGraph {
+  height: 100%;
+  display: grid;
+  align-content: center;
+  gap: 5px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.stationSteps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.stationSteps button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  color: #385573;
+  background: #f2f6fa;
+  font-weight: 600;
+  font-size: 13px;
+  padding: 9px 2px;
+  border: 1px solid transparent;
+  line-height: 1.4;
+}
+.stationSteps b {
+  font:
+    600 12px/20px 'Segoe UI',
+    sans-serif;
+  color: #496781;
+  background: #dfeaf4;
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+}
+.stationSteps button[aria-pressed='true'],
+.stationSteps button:hover {
+  background: #eaf4ff;
+  border-color: #a7cdfa;
+  color: var(--deep);
+}
+.stationSteps button[aria-pressed='true'] b {
+  color: white;
+  background: var(--blue);
+}
+.stationProgress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 29px;
+}
+.stationTrack {
+  position: relative;
+  flex: 1;
+  height: 26px;
+}
+#stationScrub {
+  position: absolute;
+  inset: 0;
+  cursor: ew-resize;
+  appearance: none;
+  background: transparent;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+}
+#stationScrub::-webkit-slider-runnable-track {
+  height: 6px;
+  background: transparent;
+}
+#stationScrub::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid white;
+  box-shadow: 0 0 0 1px #367cc6;
+  background: var(--blue);
+  margin-top: -5px;
+}
+#stationScrub::-moz-range-thumb {
+  background: var(--blue);
+  border: 2px solid white;
+  box-shadow: 0 0 0 1px #367cc6;
+}
+#stationTime {
+  min-width: 108px;
+  color: var(--deep);
+  font-weight: 650;
+  text-align: right;
+  font-size: 13px;
+}
+#stationDetail {
+  min-height: 46px;
+  font-size: 13px;
+  line-height: 1.62;
+  color: #2a4561;
+  padding: 1px 2px;
+}
+@media (max-width: 1250px) {
+  #trialBar {
+    gap: 4px;
+  }
+  #trialBar button {
+    font-size: 12px;
+    padding: 6px 8px;
+  }
+  #trialBar .trialRecords {
+    margin-left: 1px;
+  }
+  .stationSteps button {
+    gap: 4px;
+    font-size: 12px;
+  }
+  .trial #partList button {
+    padding: 4px 6px;
+  }
+}
+@media (min-width: 801px) and (max-height: 780px) {
+  .stationSteps button {
+    padding: 5px 2px;
+  }
+  .stationGraph {
+    gap: 2px;
+  }
+  #stationDetail {
+    line-height: 1.5;
+    font-size: 12px;
+  }
+}
+@media (max-width: 800px) {
+  #worktop.trial {
+    grid-template-rows: auto clamp(298px, 52vw, 410px) auto auto 198px;
+  }
+  #stationDetail {
+    min-height: 62px;
+  }
+}
+@media (max-width: 590px) {
+  #trialBar {
+    gap: 3px;
+    padding: 6px 4px;
+  }
+  #trialBar button {
+    padding: 7px 1px;
+    flex: 1;
+    font-size: 12px;
+  }
+  #trialBar .trialRecords {
+    display: none;
+  }
+  .trial #partList button {
+    font-size: 11px;
+    padding: 4px 5px;
+  }
+  .trial #legend {
+    font-size: 10px;
+  }
+  #trialLive {
+    left: 7px;
+    top: 10px;
+    font-size: 11px;
+    gap: 4px;
+    padding-right: 6px;
+  }
+  .stationSteps {
+    gap: 3px;
+  }
+  .stationSteps button {
+    font-size: 11.5px;
+    gap: 3px;
+    padding: 8px 0;
+  }
+  .stationSteps b {
+    font-size: 10px;
+    width: 15px;
+    height: 15px;
+    line-height: 15px;
+  }
+  #stationTime {
+    min-width: 86px;
+    font-size: 11.5px;
+  }
+  #stationDetail {
+    font-size: 12px;
+  }
+  .trial #sceneNote {
+    left: 6px;
+    font-size: 10px;
+  }
+}
+@media (max-width: 365px) {
+  .stationSteps b {
+    display: none;
+  }
+  #trialBar button {
+    font-size: 11px;
+  }
+  #trialLive {
+    top: 9px;
+  }
+}
