@@ -1,8 +1,8 @@
 # Medical IBP Atlas · 有创血压互动实验室
 
-用可拆解的三维传感器、可调参数和同步波形，讲清从液路到监护仪的测量过程。适合有创血压传感器与监护设备的台架培训。
+从凝胶剖面和分体式隔膜看压力怎样传到感压元件，再用虚拟表笔量出电阻桥的毫伏输出。适合有创血压传感器与监护设备的台架培训。
 
-**[下载单文件教学版](https://raw.githubusercontent.com/ElioLai/medical-ibp-atlas/main/IBP-Atlas.html)** · [一小时带教路线](docs/guide.md) · [许可条款](LICENSE)
+**[打开在线实验室](https://eliolai.github.io/medical-ibp-atlas/)** · **[下载单文件教学版](https://raw.githubusercontent.com/ElioLai/medical-ibp-atlas/main/IBP-Atlas.html)** · [一小时带教路线](docs/guide.md) · [许可条款](LICENSE)
 
 > 如果浏览器显示 HTML 源码，请右键点击下载链接，选择“链接另存为”，保留 `.html` 后缀。用 Edge 或 Chrome 打开即可离线学习。也可以下载仓库 ZIP，解压后双击 `index.html`。
 
@@ -21,17 +21,35 @@
 
 每课有入门、布置、原理和排查四层讲解。另有 24 个规则对照专题、8 个故障推演及随堂自测。练习记录、逐点表格和复习清单均可导出 CSV。
 
-## 在模型里找部件
+## 从传压界面到四根线
 
-点“拆解”分开透明流路和感压组件，再点部件切换正面、侧面和背面。也能在“资料检索”中选择“三维模型”，输入“传压隔膜”“电桥测试工装”或“oscilloscope”直接定位。右键拖动可平移，滚轮或双指可缩放。
+[一体式剖面](https://eliolai.github.io/medical-ibp-atlas/#lab/chain/section)展示液路、保护凝胶、硅膜片和大气参考孔。拖动旋转，点击标注聚焦。切到[分体式拆解](https://eliolai.github.io/medical-ibp-atlas/#lab/chain/split)，对照透明流路和感压座。用[型号对比](https://eliolai.github.io/medical-ibp-atlas/#lab/chain/specs)查 NPC-100/120、CPJ840J6 和 1620 的适用范围及电气指标。
 
-![分开的传压隔膜、三通、感压组件与信号电缆](docs/model.png)
+![一体式传感器的传压路径和参考气口](docs/section.png)
+
+<details>
+<summary>查看分体式和膜片放大图</summary>
+
+![传压隔膜、三通和独立的感压组件](docs/model.png)
+
+![膜片上四个压敏电阻的功能示意](docs/chip.png)
+</details>
+
+打开[桥臂放大图](https://eliolai.github.io/medical-ibp-atlas/#lab/chain/chip)，比较 −30、0 和 100 mmHg。再到[电桥原理](https://eliolai.github.io/medical-ibp-atlas/#lab/chain/principle)切换菱形与两组分压器，分别读中点和差分电压。
+
+![惠斯通全桥与可换测点的电压表](docs/bridge.png)
+
+- [四线接法](https://eliolai.github.io/medical-ibp-atlas/#lab/bridge/wiring)展示直流稳压源、四线转接板和示波器差分输入。模拟信号反接或断线。接口例子按型号区分，教学线色不定义实际针脚。
+- [表笔测点](https://eliolai.github.io/medical-ibp-atlas/#lab/bridge/meters)可切换 S1、S2，依次测量 V1、V2、V3，另在对称性试验中测 Vx、Vy。可以用图中的圆点或下拉框放置表笔。
+- [记录清单](https://eliolai.github.io/medical-ibp-atlas/#lab/chain/survey)有 25 张教学卡，包含 19 个历史总览项目、5 个说明书实测专题和新版新增的 EMC。按版本、条款、测点或学习状态筛选，导出通用字段 CSV。教学卡数量不代表法定检验项数。
 
 ## 标准版本与使用范围
 
 课程围绕 [YY 0781—2025 血压传感器](https://std.samr.gov.cn/hb/search/stdHBDetailed?id=41516D3BB21E1C3AE06397BE0A0A3FB7) 和 [YY 9706.234—2021 有创血压监护设备](https://std.samr.gov.cn/hb/search/stdHBDetailed?id=D7B65558A87195E0E05397BE0A0AEA40) 编排。保留 [YY 0781—2010](https://std.samr.gov.cn/hb/search/stdHBDetailed?id=8B1827F1A47EBB19E05397BE0A0AB44A) 供旧版追溯，分别列出 [IEC 60601-2-34:2011](https://webstore.iec.ch/en/publication/2650) 和 [2024 年版](https://webstore.iec.ch/en/publication/68609) 的差异。
 
 YY 0781—2025 实施日期为 2028 年 10 月 1 日。做具体项目时，请核对适用日期、版本、条款与批准方法。对图示、符号或试验条件仍有疑问的内容列在“规则对照 → 待复核”。
+
+接口资料可核对 [Digitimer NL108A 第 1–2 页](https://www.digitimer.com/wp-content/uploads/2019/10/NL108A-Pressure-Amplifier.pdf#page=1)和 [Philips MR400 第 388 个 PDF 页面](https://www.documents.philips.com/assets/Instruction%20for%20Use/20210714/80d8544b18344c1da98fad6500f4166e.pdf#page=388)。旧版标准的采用关系见 YY 0781—2010 前言和 [ANSI/AAMI BP22:1994 (R2016) 目录](https://webstore.ansi.org/standards/aami/ANSIAAMIBP221994R2016-1729604)。
 
 本项目仅用于非临床培训。模型、波形、计算和案例是教学示例，不能用于临床决策或直接出具检测结论。仓库不提供标准全文、原页、内部记录或实拍素材。进度保存在当前浏览器中，应用不会上传练习数据。
 

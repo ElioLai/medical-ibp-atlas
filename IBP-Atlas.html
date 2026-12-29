@@ -354,7 +354,7 @@ nav button[aria-current='page']::after {
   display: grid;
   min-height: 0;
   min-width: 0;
-  grid-template-rows: minmax(192px, 1fr) auto auto clamp(165px, 23vh, 265px);
+  grid-template-rows: auto minmax(172px, 1fr) auto auto clamp(165px, 23vh, 265px);
 }
 #stage {
   position: relative;
@@ -994,7 +994,7 @@ nav button[aria-current='page']::after {
     padding: 18px 20px 30px;
   }
   #worktop {
-    grid-template-rows: clamp(290px, 52vw, 410px) auto auto 180px;
+    grid-template-rows: auto clamp(290px, 52vw, 410px) auto auto 180px;
   }
   #readout {
     padding: 10px 2px;
@@ -1880,6 +1880,823 @@ td.ok {
 }
 
 </style>
+<style>
+#sensorBar,
+#sensorBar button,
+#studyNav,
+.studySources,
+.benchRow,
+.benchActions,
+.benchButtons {
+  display: flex;
+  align-items: center;
+}
+#sensorBar {
+  gap: 8px;
+  padding: 7px 14px;
+  border-bottom: 1px solid var(--line);
+  background: #fff;
+  justify-content: flex-start;
+}
+#sensorBar button {
+  justify-content: center;
+  gap: 5px;
+  font-size: 12px;
+  padding: 5px 11px;
+  white-space: nowrap;
+}
+#sensorBar .wireEntry {
+  margin-left: auto;
+  background: var(--blue);
+  color: white;
+  border-color: var(--blue);
+  font-weight: 600;
+}
+#sensorBar .wireEntry:hover {
+  background: var(--deep);
+}
+#partCard .cite {
+  font-size: 11px;
+  margin: 7px 6px 0 0;
+  padding: 3px;
+}
+.modelViews {
+  flex-wrap: wrap;
+}
+#partList button {
+  padding-inline: 7px;
+}
+dialog.study {
+  width: min(1090px, 96vw);
+  height: min(860px, 95dvh);
+  max-height: 95dvh;
+}
+.study #dialogBody {
+  padding: 0;
+  background: #f8fafd;
+}
+#studyNav {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  gap: 16px;
+  padding: 0 21px;
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
+#studyNav button {
+  background: none;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  padding: 12px 10px 10px;
+  color: #516681;
+}
+#studyNav button[aria-pressed='true'] {
+  border-color: var(--blue);
+  color: var(--blue);
+  font-weight: 700;
+}
+#studyContent {
+  padding: 16px 21px 22px;
+}
+#studyContent p {
+  font-size: 13px;
+  line-height: 1.7;
+  margin: 6px 0 10px;
+  color: #405a74;
+}
+#studyContent h3 {
+  font-size: 16px;
+  margin: 3px 0;
+}
+#studyContent button {
+  font-size: 13px;
+}
+.specIntro {
+  font-size: 13px;
+  color: #425b78;
+}
+.specIntro b {
+  color: var(--ink);
+  margin-right: 8px;
+  font-size: 15px;
+}
+.specPair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin: 12px 0;
+}
+.specPair section,
+.benchCard {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: white;
+  min-width: 0;
+}
+.specPair section {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+}
+.specPair section > span {
+  color: var(--teal);
+  font-weight: bold;
+  font-size: 12px;
+}
+.specPair section + section > span {
+  color: var(--blue);
+}
+.specPair button {
+  color: var(--blue);
+  margin-top: auto;
+  padding: 5px 11px;
+}
+.specTable {
+  width: 100%;
+  border-spacing: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  table-layout: fixed;
+  font-size: 13px;
+  background: white;
+}
+.specTable th,
+.specTable td {
+  padding: 6px 12px;
+  text-align: left;
+  vertical-align: top;
+  border: 0;
+  border-bottom: 1px solid #e6ecf4;
+  overflow-wrap: anywhere;
+}
+.specTable th:first-child {
+  width: 18%;
+  color: #37516a;
+}
+.specTable thead {
+  background: #eaf1fa;
+  color: #1c517d;
+}
+.specTable tbody tr:last-child > * {
+  border-bottom: 0;
+}
+.benchNote {
+  font-size: 12px;
+  background: #fff6e8;
+  color: #784921;
+  padding: 9px 12px;
+  border-radius: 8px;
+  margin-top: 11px;
+  line-height: 1.75;
+}
+.studySources {
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+#studyContent .cite,
+.studySources a {
+  font-size: 12px;
+  margin: 0;
+  padding: 3px 7px;
+  color: var(--blue);
+}
+@media (max-width: 1150px) {
+  #partList button {
+    padding-inline: 5px;
+  }
+}
+@media (max-width: 700px) {
+  #sensorBar {
+    padding: 5px;
+    gap: 4px;
+  }
+  #sensorBar button {
+    padding: 5px 6px;
+  }
+  #studyContent {
+    padding: 11px;
+  }
+  #studyNav {
+    padding: 0 6px;
+    gap: 1px;
+    justify-content: space-between;
+  }
+  #studyNav button {
+    font-size: 12px;
+    padding: 10px 2px 8px;
+  }
+  .specPair {
+    gap: 7px;
+    grid-template-columns: 1fr;
+  }
+  .specTable td,
+  .specTable th {
+    padding: 6px;
+    font-size: 12px;
+  }
+  .specTable th:first-child {
+    width: 21%;
+  }
+  .study #dialogTitle {
+    font-size: 15px;
+  }
+  .study .dialogHead {
+    padding: 8px 12px;
+  }
+  .benchCard {
+    padding: 11px;
+  }
+}
+@media (max-width: 415px) {
+  #sensorBar svg {
+    display: none;
+  }
+  #sensorBar button {
+    font-size: 11px;
+    padding: 5px 5px;
+  }
+  #partList button {
+    padding-inline: 4px;
+  }
+}
+@media (max-width: 350px) {
+  #sensorBar button {
+    padding-inline: 2px;
+  }
+  #studyNav button {
+    font-size: 11px;
+  }
+}
+.benchColumns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.75fr) minmax(330px, 1fr);
+  gap: 12px;
+}
+.benchRow,
+.benchActions {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.benchButtons {
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.benchLab .benchButtons button,
+.underDiagram button {
+  padding: 5px 9px;
+  color: #354f69;
+}
+#studyContent button[aria-pressed='true'] {
+  background: var(--tint);
+  color: var(--blue);
+  border-color: #8bb6ed;
+}
+#studyContent .benchButtons button:hover {
+  background: #f4f9ff;
+  border-color: #96bce9;
+}
+.benchActions button {
+  padding: 6px 11px;
+}
+.benchControl {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 13px;
+}
+.benchControl .benchActions {
+  margin-top: auto;
+  padding-top: 4px;
+}
+.benchControl .benchButtons button {
+  flex: 1;
+}
+.benchSlider {
+  display: block;
+}
+.benchSlider span,
+.probeHeader,
+.probeHint {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+}
+.benchSlider output {
+  color: var(--blue);
+  font-weight: 650;
+}
+.benchSlider input[type='range'] {
+  display: block;
+  width: 100%;
+  margin: 5px 0 0;
+  accent-color: var(--blue);
+}
+#probeDisplay {
+  border-radius: 9px;
+  background: #0c2b43;
+  color: #c0d8eb;
+  padding: 9px 13px;
+  font-size: 12px;
+}
+#probeDisplay strong {
+  display: block;
+  color: #8ef1d3;
+  font:
+    bold 24px/1.45 Consolas,
+    monospace;
+  letter-spacing: 0.4px;
+}
+.probeHeader,
+.probePresets {
+  margin-bottom: 9px;
+}
+.probeHeader label {
+  flex: 1;
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  white-space: nowrap;
+  font-weight: 650;
+}
+.probeHeader select {
+  flex: 1;
+  padding: 6px 5px;
+  font-size: 13px;
+}
+.probeHeader .redTip,
+.probeHeader .redTip select {
+  color: #ac242b;
+}
+#studyContent .probeHeader button {
+  padding: 3px 10px;
+  font-size: 17px;
+}
+.probeHint span {
+  flex: 1;
+  font-size: 11px;
+  color: var(--muted);
+}
+#studyContent .probeHint button {
+  padding: 3px 6px;
+  font-size: 12px;
+}
+#studyContent .probePresets button {
+  padding-inline: 7px;
+  font-size: 12px;
+}
+.probeHint button:first-child[aria-pressed='true'] {
+  color: #ae2932 !important;
+  border-color: #f0b5a9 !important;
+  background: #fff3ed !important;
+}
+.drawingCard {
+  display: flex;
+  flex-direction: column;
+}
+.svgWindow {
+  width: 100%;
+  overflow: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
+  margin-block: 4px;
+}
+.circuitGraphic {
+  display: block;
+  width: 100%;
+  font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+  touch-action: pan-x pan-y;
+}
+.svgWindow.enlarged #studyDrawing {
+  min-width: 720px;
+}
+.testJack {
+  cursor: pointer;
+}
+.testJack:hover circle,
+.testJack:hover path {
+  stroke: #1678ec;
+  stroke-width: 3.5;
+}
+.underDiagram {
+  justify-content: center;
+  margin-bottom: 8px;
+}
+#studyContent .expandWire {
+  display: none;
+}
+#diagramFoot {
+  margin-top: auto;
+}
+#diagramFoot > b,
+.benchExplain b,
+.connectorExample b {
+  color: #254c74;
+  font-size: 13px;
+}
+.benchStats {
+  display: flex;
+  background: #f0f6fb;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.benchStats div {
+  padding: 7px 3px;
+  flex: 1;
+  text-align: center;
+  color: #53738e;
+  font-size: 12px;
+}
+.benchStats b {
+  display: block;
+  color: #154476;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.benchExplain {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+.benchExplain section {
+  background: #edf3f9;
+  border-radius: 9px;
+  padding: 12px 14px;
+}
+#studyContent .benchExplain p,
+#studyContent #diagramFoot p:last-child {
+  margin-bottom: 0;
+}
+.benchExplain .resultText,
+.stepStatus {
+  font-weight: 650;
+  color: var(--teal);
+}
+.stepStatus {
+  font-size: 12px;
+  margin-top: 5px;
+}
+.taskChips {
+  margin-bottom: 12px;
+}
+.taskChips button {
+  flex: 1;
+}
+.connectorExample {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(260px, 1fr);
+  align-items: center;
+  gap: 14px;
+  margin-top: 12px;
+}
+.connectorExample .benchButtons {
+  margin: 9px 0 12px;
+}
+.connectorExample svg {
+  max-width: 380px;
+  margin: auto;
+}
+@media (max-width: 1000px) {
+  .benchColumns {
+    grid-template-columns: minmax(0, 1fr) minmax(294px, 0.8fr);
+  }
+  .benchControl {
+    gap: 8px;
+  }
+  #studyContent .benchRow h3 {
+    font-size: 14px;
+  }
+  .benchStats b {
+    font-size: 13px;
+  }
+  .drawingCard {
+    padding: 12px;
+  }
+  #diagramFoot {
+    margin-top: 8px;
+  }
+  #studyContent .expandWire {
+    display: block;
+    font-size: 12px;
+    margin-left: auto;
+  }
+  .underDiagram {
+    justify-content: flex-start;
+  }
+  #studyContent .switchControls button {
+    font-size: 12px;
+    padding: 5px;
+  }
+}
+@media (max-width: 790px) {
+  .benchColumns,
+  .benchExplain,
+  .connectorExample {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 9px;
+  }
+  .benchControl {
+    gap: 12px;
+  }
+  .benchExplain {
+    margin-top: 9px;
+  }
+  .taskChips .benchButtons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .benchStats b {
+    font-size: 12px;
+  }
+  .benchStats div {
+    padding-inline: 1px;
+  }
+  .probeHint span {
+    font-size: 12px;
+  }
+  #studyContent .benchButtons button {
+    font-size: 12px;
+    padding: 5px 7px;
+  }
+  .drawingCard .benchRow {
+    gap: 6px;
+  }
+  .svgWindow.enlarged #studyDrawing {
+    min-width: 580px;
+  }
+  #studyContent .connectorExample .benchButtons {
+    gap: 4px;
+  }
+}
+#sensorBar [data-study='survey'] {
+  gap: 0;
+}
+#studyContent .probePresets:has(button:nth-child(4)) {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.surveyIntro,
+.surveyFilter,
+.surveyHeading,
+.surveyMove,
+.surveyJumps {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+.surveyIntro button {
+  color: var(--blue);
+}
+.surveyFilter {
+  margin: 5px 0 12px;
+  font-size: 13px;
+}
+.surveyFilter input {
+  flex: 1;
+  max-width: 460px;
+}
+.surveyFilter span {
+  margin-left: auto;
+  color: var(--muted);
+}
+.surveyGrid {
+  display: grid;
+  grid-template-columns: minmax(245px, 0.43fr) minmax(0, 1fr);
+  gap: 12px;
+  align-items: stretch;
+}
+#surveyList {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  position: relative;
+  overflow-y: auto;
+  max-height: min(570px, 62dvh);
+  padding: 6px;
+  scrollbar-width: thin;
+}
+#surveyList button {
+  width: 100%;
+  border: 0;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  text-align: left;
+  padding: 8px;
+  color: #324e6d;
+}
+#surveyList button[aria-current='true'] {
+  background: #e3f0ff;
+  color: var(--blue);
+  font-weight: 700;
+}
+#surveyList small {
+  color: #527291;
+  font:
+    13px Consolas,
+    monospace;
+}
+#surveyList i {
+  color: var(--teal);
+  margin-left: auto;
+}
+#surveyMobile {
+  display: none;
+}
+.surveyHeading {
+  font-size: 12px;
+  color: var(--muted);
+}
+.formKind {
+  padding: 2px 8px;
+  background: #e8f6f2;
+  color: #087566;
+  border-radius: 4px;
+  font-weight: 600;
+}
+#surveyDetail h3 {
+  font-size: 20px;
+  margin: 2px 0 10px;
+}
+.clauseMap {
+  display: flex;
+  background: #ecf3fb;
+  color: #51677f;
+  border-radius: 7px;
+  padding: 8px 3px;
+  font-size: 12px;
+  text-align: center;
+}
+.clauseMap div {
+  flex: 1;
+}
+.clauseMap b {
+  display: block;
+  color: #174579;
+  font-size: 14px;
+}
+#surveyDetail h4 {
+  font-size: 14px;
+  color: #12385f;
+  margin: 12px 0 3px;
+}
+#surveyDetail p {
+  margin: 0;
+  font-size: 14px;
+}
+.fieldTags {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin: 6px 0;
+}
+.fieldTags li {
+  color: #235966;
+  background: #f2f9fb;
+  border: 1px solid #cce5e9;
+  padding: 3px 8px;
+  font-size: 13px;
+  border-radius: 6px;
+}
+.surveyJumps {
+  justify-content: flex-start;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+.surveyMove {
+  border-top: 1px solid var(--line);
+  margin-top: 14px;
+  padding-top: 12px;
+}
+.surveyContext {
+  padding: 11px 2px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.surveyContext summary {
+  cursor: pointer;
+  color: #3b6085;
+}
+@media (max-width: 820px) {
+  .surveyGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #surveyList {
+    display: none;
+  }
+  #surveyMobile {
+    display: block;
+    width: 100%;
+    font-weight: 600;
+    color: #164877;
+  }
+  .surveyFilter {
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .surveyFilter input {
+    min-width: 150px;
+  }
+  .surveyIntro {
+    flex-wrap: wrap;
+    gap: 0;
+  }
+  .surveyFilter span {
+    width: 100%;
+    text-align: right;
+    font-size: 12px;
+  }
+  #surveyDetail p,
+  .fieldTags li {
+    font-size: 13px;
+  }
+  .clauseMap b {
+    font-size: 12px;
+  }
+  .surveyMove button {
+    padding: 6px;
+  }
+  .surveyJumps button {
+    font-size: 12px;
+    padding: 6px;
+  }
+}
+@media (max-width: 525px) {
+  #sensorBar {
+    gap: 3px;
+    padding-inline: 4px;
+  }
+  #sensorBar button {
+    font-size: 11px;
+    padding-inline: 6px;
+  }
+  #sensorBar .wireEntry svg {
+    display: none;
+  }
+}
+@media (max-width: 390px) {
+  #sensorBar button {
+    padding-inline: 4px;
+  }
+  #sensorBar [data-study='survey'] span {
+    display: none;
+  }
+}
+@media (max-width: 350px) {
+  #sensorBar button {
+    padding-inline: 2px;
+    font-size: 10px;
+  }
+  #sensorBar .seg {
+    gap: 0;
+    padding: 2px;
+  }
+}
+@media (max-width: 420px) {
+  #viewTools #overhead {
+    display: none;
+  }
+}
+@media (max-width: 350px) {
+  #viewSwitch button {
+    padding-inline: 3px;
+  }
+  #viewTools button {
+    padding-inline: 4px;
+  }
+  #sceneNote {
+    font-size: 10px;
+  }
+}
+#sceneNote button[data-press][aria-pressed='true'] {
+  background: #0964cd;
+  color: white;
+  border-color: #0964cd;
+}
+@media (max-width: 360px) {
+  #sceneNote button {
+    padding-inline: 4px;
+  }
+}
+#resumeStudy {
+  margin-left: auto;
+  flex-shrink: 0;
+  padding: 4px 9px;
+  font-size: 12px;
+  color: var(--blue);
+}
+
+</style>
 </head>
 <body>
 <header>
@@ -1905,10 +2722,16 @@ td.ok {
  <div id="workspace">
   <aside id="menu" aria-label="实验目录"></aside>
   <article id="worktop">
+   <div id="sensorBar" aria-label="传感器学习工具">
+    <div class="seg" role="group" aria-label="结构"><button data-design="gel">一体式凝胶</button><button data-design="split">分体式隔膜</button></div>
+    <button data-study="specs">型号对比</button>
+    <button data-study="survey" aria-label="记录清单">记录<span>清单</span></button>
+    <button data-study="bridge" class="wireEntry"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 2 2 10l8 8 8-8Z M10 0v4m0 12v4M0 10h5m10 0h5"/><circle cx="10" cy="10" r="2.5"/></svg>电桥与接线</button>
+   </div>
    <div id="stage">
     <div id="world"></div><div id="pins"></div>
     <div id="viewSwitch" class="seg">
-     <button data-view="bench">实验台</button><button data-view="sensor">传感器</button><button data-view="explode">拆解</button>
+     <button data-view="bench">实验台</button><button data-view="sensor">传感器</button><button data-view="explode">剖视</button><button data-view="chip" id="chipZoom">桥臂</button>
     </div>
     <div id="viewTools">
      <button id="labels" aria-pressed="true">标注</button><button id="overhead">俯视</button><button id="home">复位</button><button id="expand" aria-label="放大场景" title="放大场景">⛶</button>
@@ -3611,19 +4434,7 @@ function transducer(kit, parent) {
   collar(lid, 0.184, 0.209, 0.013, rim, 0.009)
   collar(lid, 0.209, 0.21, 0.006, 0x27668d)
   for (const s of [-1, 1]) block(lid, [0.126, s * 0.033, 0], [0.053, 0.015, 0.026], ice, 0.004)
-  // White three-way valve with a short vertical branch, ribbed locking collar and lever.
-  collar(valve, -0.074, 0.055, 0.018, ice)
-  collar(valve, -0.078, -0.044, 0.023, ice)
-  for (let i = 0; i < 7; i++) collar(valve, -0.079 + i * 0.005, -0.077 + i * 0.005, 0.024, ice)
-  bar(valve, [0, 0, 0], [0, 0.074, 0], 0.017, ice, 0.014, 32)
-  bar(valve, [0, 0.054, 0], [0, 0.079, 0], 0.02, ice, 0.02, 32)
-  bar(valve, [0, 0.079, 0], [0, 0.08, 0], 0.011, 0x58879d)
-  axis(valve, -0.028, 0.027, 0.03, ivory)
-  axis(valve, 0.026, 0.037, 0.023, 0xb4c9d9)
-  const handle = group(valve, 'Valve lever', [0, 0, 0.04])
-  block(handle, [0, 0.022, 0], [0.024, 0.082, 0.016], ivory, 0.005)
-  axis(handle, -0.004, 0.01, 0.017, ivory)
-  block(handle, [0, 0.05, 0.009], [0.005, 0.015, 0.002], 0x246399, 0.001)
+  const handle = stopcock(kit, valve, ice, ivory)
   // Mating reusable pad, cable relief and circular gold-coloured sensing surface.
   block(pad, [0, 0, -0.024], [0.146, 0.174, 0.045], ivory, 0.012)
   for (const sign of [-1, 1]) {
@@ -3634,8 +4445,13 @@ function transducer(kit, parent) {
   }
   axis(pad, -0.004, 0.011, 0.059, ivory)
   axis(pad, 0.011, 0.014, 0.047, 0xa6b7bd)
-  axis(pad, 0.014, 0.019, 0.041, 0xc7952e)
-  axis(pad, 0.019, 0.02, 0.037, 0xe5b94b)
+  const face = group(pad, 'Gold-coloured contact face', [0, 0, 0.014], 'cover')
+  // Colour and profile are visible. Neither the material nor the mechanism is inferred.
+  const satin = paint(0xe9b842, 0.43, 0.32)
+  axis(face, 0, 0.005, 0.041, 0xb37d25)
+  const crown = ball(face, [0, 0, 0.005], 0.04, satin)
+  crown.scale.z = 0.13
+  ring(face, 0, 0, 0.004, 0.0395, 0.0011, satin)
   ring(pad, 0, 0, 0.018, 0.043, 0.002, 0xfaf6e8)
   const relief = group(pad, 'Cable relief', [0.072, -0.055, -0.025], 'cable')
   collar(relief, 0, 0.085, 0.021, ivory, 0.012)
@@ -3660,6 +4476,7 @@ function transducer(kit, parent) {
     lid,
     valve,
     pad,
+    face,
     handle,
     bubble,
     shortLead,
@@ -3670,11 +4487,353 @@ function transducer(kit, parent) {
     }
   }
 }
+function stopcock(kit, valve, ice, ivory) {
+  const { bar, group, block } = kit
+  const collar = (obj, x0, x1, r, mat) => bar(obj, [x0, 0, 0], [x1, 0, 0], r, mat, r, 40)
+  const axis = (obj, z0, z1, r, mat) => bar(obj, [0, 0, z0], [0, 0, z1], r, mat, r, 56)
+  // White three-way valve with a short vertical branch, ribbed locking collar and lever.
+  collar(valve, -0.074, 0.055, 0.018, ice)
+  collar(valve, -0.078, -0.044, 0.023, ice)
+  for (let i = 0; i < 7; i++) collar(valve, -0.079 + i * 0.005, -0.077 + i * 0.005, 0.024, ice)
+  bar(valve, [0, 0, 0], [0, 0.074, 0], 0.017, ice, 0.014, 32)
+  bar(valve, [0, 0.054, 0], [0, 0.079, 0], 0.02, ice, 0.02, 32)
+  bar(valve, [0, 0.079, 0], [0, 0.08, 0], 0.011, 0x58879d)
+  axis(valve, -0.028, 0.027, 0.03, ivory)
+  axis(valve, 0.026, 0.037, 0.023, 0xb4c9d9)
+  const handle = group(valve, 'Valve lever', [0, 0, 0.04])
+  block(handle, [0, 0.022, 0], [0.024, 0.082, 0.016], ivory, 0.005)
+  axis(handle, -0.004, 0.01, 0.017, ivory)
+  block(handle, [0, 0.05, 0.009], [0.005, 0.015, 0.002], 0x246399, 0.001)
+  return handle
+}
+
+</script>
+<script>
+/* Magnified functional overlay. The trace positions and deflection scale are
+ * explanatory only. The labels match the four-arm schematic in BenchDraw. */
+function bridgeMicroscope(kit, parent) {
+  const { T, group, block, route, gold, paint, texture, panel, place } = kit
+  const whole = group(parent, 'Gauge overlay on diaphragm', [0, -0.065, 0], 'die')
+  const rim = paint(0x274b69, 0.25, 0.36)
+  const ceramic = paint(0xdce8eb, 0.01, 0.53)
+  // A square aperture below the clamped membrane leaves the reference side open.
+  for (const side of [-1, 1]) {
+    block(whole, [side * 0.048, -0.006, 0], [0.021, 0.012, 0.117], rim, 0.0015)
+    block(whole, [0, -0.006, side * 0.048], [0.075, 0.012, 0.021], rim, 0.001)
+    block(whole, [side * 0.042, -0.0155, 0], [0.053, 0.007, 0.133], ceramic, 0.001)
+    block(whole, [0, -0.0155, side * 0.041], [0.031, 0.007, 0.051], ceramic, 0.001)
+  }
+  const nodes = [
+    ['EXC+', 0, -1],
+    ['EXC−', 0, 1],
+    ['SIG+', -1, 0],
+    ['SIG−', 1, 0]
+  ]
+  for (const [name, x, z] of nodes) {
+    block(whole, [0.041 * x, 0.0003, 0.041 * z], [x ? 0.007 : 0.011, 0.001, x ? 0.011 : 0.007], gold, 0.0008)
+    block(whole, [0.062 * x, -0.011, 0.062 * z], [0.007, 0.0015, 0.007], gold, 0.0008)
+    route(
+      whole,
+      [
+        [0.041 * x, 0.001, 0.041 * z],
+        [0.052 * x, 0.008, 0.052 * z],
+        [0.062 * x, -0.011, 0.062 * z]
+      ],
+      0.00057,
+      gold
+    )
+    const label = texture(300, 98, (ctx) => {
+      ctx.fillStyle = '#102e48'
+      ctx.fillRect(0, 0, 300, 98)
+      ctx.fillStyle = '#e2f6ff'
+      ctx.font = 'bold 76px Arial'
+      ctx.textAlign = 'center'
+      ctx.fillText(name, 150, 75)
+    })
+    const plate = panel(
+      whole,
+      [x ? 0.048 * x : 0.024, 0.0014, z ? z * 0.049 : 0.021],
+      [0.026, 0.0085],
+      label,
+      true
+    )
+    plate.rotation.x = -Math.PI / 2
+  }
+  // Three maps let the gauges change sign without redrawing a texture on every frame.
+  function traceMap(sign) {
+    return texture(1024, 1024, (ctx) => {
+      const base = ctx.createRadialGradient(512, 512, 10, 512, 512, 680)
+      base.addColorStop(0, '#4986ac')
+      base.addColorStop(0.76, '#285376')
+      base.addColorStop(1, '#1b3b60')
+      ctx.fillStyle = base
+      ctx.fillRect(0, 0, 1024, 1024)
+      ctx.strokeStyle = '#76b6d33d'
+      ctx.lineWidth = 2
+      for (let k = 0; k <= 1024; k += 64) {
+        ctx.beginPath()
+        ctx.moveTo(0, k)
+        ctx.lineTo(1024, k)
+        ctx.moveTo(k, 0)
+        ctx.lineTo(k, 1024)
+        ctx.stroke()
+      }
+      for (const [i, dx, dz, dir] of [
+        [1, -1, -1, -1],
+        [2, -1, 1, 1],
+        [3, 1, -1, 1],
+        [4, 1, 1, -1]
+      ]) {
+        const x = 512 + dx * 229,
+          z = 512 + dz * 229
+        const tone = dir * sign
+        ctx.save()
+        ctx.translate(x, z)
+        ctx.rotate((-dx * dz * Math.PI) / 4)
+        ctx.strokeStyle = '#eac465'
+        ctx.lineWidth = 17
+        ctx.lineJoin = 'round'
+        ctx.beginPath()
+        ctx.moveTo(-330, 0)
+        ctx.lineTo(-141, 0)
+        ctx.moveTo(141, 0)
+        ctx.lineTo(330, 0)
+        ctx.stroke()
+        ctx.beginPath()
+        ctx.roundRect(-151, -81, 302, 162, 18)
+        ctx.fillStyle = '#192f49'
+        ctx.fill()
+        ctx.strokeStyle = tone > 0 ? '#ff7669' : tone < 0 ? '#7cd6ff' : '#e8e3ce'
+        ctx.lineWidth = 13
+        ctx.beginPath()
+        ctx.moveTo(-148, 0)
+        ctx.lineTo(-120, 0)
+        for (let j = 0; j < 7; j++) {
+          const dy = j % 2 ? 51 : -51
+          ctx.lineTo(-120 + 40 * j, dy)
+          if (j < 6) ctx.lineTo(-80 + 40 * j, dy)
+        }
+        ctx.lineTo(120, 0)
+        ctx.lineTo(148, 0)
+        ctx.stroke()
+        ctx.restore()
+        ctx.font = 'bold 87px Arial'
+        ctx.fillStyle = '#ffffff'
+        ctx.textAlign = 'center'
+        ctx.fillText('R' + i + (tone > 0 ? ' ↑' : tone < 0 ? ' ↓' : ''), 512 + dx * 351, 512 + dz * 340 + 29)
+      }
+      for (const [, x, z] of nodes) {
+        ctx.fillStyle = '#faca63'
+        ctx.fillRect(x ? (x < 0 ? 0 : 964) : 483, z ? (z < 0 ? 0 : 964) : 483, 60, 60)
+      }
+    })
+  }
+  const maps = [traceMap(-1), traceMap(0), traceMap(1)]
+  const geometry = new T.PlaneGeometry(0.076, 0.076, 48, 48)
+  geometry.rotateX(-Math.PI / 2)
+  const material = new T.MeshStandardMaterial({
+    map: maps[1],
+    roughness: 0.69,
+    metalness: 0.09,
+    side: T.DoubleSide
+  })
+  place(whole, new T.Mesh(geometry, material), [0, 0.0003, 0])
+  const positions = geometry.attributes.position
+  const profile = Float32Array.from({ length: positions.count }, (_, n) => {
+    const factor = (u) => Math.max(0, 1 - (u / 0.038) ** 2) ** 2
+    return factor(positions.getX(n)) * factor(positions.getZ(n))
+  })
+  function update(pressure) {
+    material.map = maps[Math.sign(pressure) + 1]
+    const amplitude = T.MathUtils.clamp(pressure / 300, -1, 1) * 0.011
+    for (let i = 0; i < profile.length; i++) positions.setY(i, -profile[i] * amplitude)
+    positions.needsUpdate = true
+    geometry.computeVertexNormals()
+  }
+  // Non-current maps must follow the lifetime of this rig as well.
+  material.addEventListener('dispose', () => {
+    for (const map of maps) if (map !== material.map) map.dispose()
+  })
+  return { whole, update }
+}
+
+</script>
+<script>
+/* Inline, non-separable pressure transducer. The cut hides the front half
+ * rather than moving the silicon, gel and liquid away from one another. */
+function gelTransducer(kit, parent) {
+  const { T, group, block, bar, ball, route, paint, solid, gold } = kit
+  const whole = group(parent, 'Inline pressure transducer', [0, 0, 0], 'channel')
+  const channel = group(whole, 'Fluid channel', [0, 0, 0], 'channel')
+  const valve = group(whole, 'Three-way stopcock', [-0.199, 0, 0], 'valve')
+  const gel = group(whole, 'Dielectric gel', [0, -0.039, 0], 'gel')
+  const die = group(whole, 'Silicon die', [0, -0.065, 0], 'die')
+  const vent = group(whole, 'Air reference', [0, -0.109, 0], 'vent')
+  const cable = group(whole, 'Ribbon and strain relief', [0.192, -0.098, -0.061], 'cable')
+  const front = group(whole, 'Removable viewing plane', [0, 0, 0], 'channel')
+  const detail = group(whole, 'Section markings', [0, 0, 0])
+  const ivory = paint(0xf0f4fb, 0.02, 0.36)
+  function clear(hex, opacity) {
+    return new T.MeshPhysicalMaterial({
+      color: hex,
+      opacity,
+      transparent: true,
+      depthWrite: false,
+      roughness: 0.19,
+      clearcoat: 0.9,
+      clearcoatRoughness: 0.2,
+      side: T.DoubleSide
+    })
+  }
+  const glass = clear(0x7d85cf, 0.28),
+    edge = clear(0x6264b4, 0.6),
+    crystal = clear(0xb8d7f5, 0.6)
+  const liquid = clear(0x138bd8, 0.75),
+    fill = clear(0x1bb78c, 0.43),
+    silicone = clear(0x46cbaa, 0.56)
+  const navy = paint(0x213d5d, 0.26, 0.34)
+  const handle = stopcock(kit, valve, crystal, ivory)
+  const tube = (from, to, r, mat, r2 = r) => bar(channel, [from, 0, 0], [to, 0, 0], r, mat, r2, 40)
+  for (const sign of [-1, 1]) {
+    tube(sign * 0.096, sign * 0.163, 0.023, crystal)
+    tube(sign * 0.095, sign * 0.165, 0.009, liquid)
+    for (const x of [0.113, 0.121, 0.146]) tube(sign * x, sign * (x + 0.004), 0.025, edge)
+    // Moulded rails with through slots behind the pressure chamber.
+    for (const x of [-0.082, 0.082])
+      block(channel, [x, sign * 0.089 - 0.048, -0.07], [0.016, 0.036, 0.013], glass, 0.004)
+    block(channel, [0, sign * 0.104 - 0.048, -0.07], [0.18, 0.012, 0.013], edge, 0.004)
+  }
+  // Flush-port end. The teaching layout places the reference source on the left.
+  tube(0.152, 0.213, 0.026, glass, 0.022)
+  tube(0.21, 0.237, 0.016, crystal, 0.012)
+  tube(0.233, 0.251, 0.018, ivory)
+  for (let i = 0; i < 10; i++) {
+    const a = (i * Math.PI) / 5
+    block(channel, [0.241, 0.018 * Math.sin(a), 0.018 * Math.cos(a)], [0.017, 0.003, 0.003], ivory)
+  }
+  block(channel, [0.182, 0.025, 0], [0.036, 0.035, 0.024], ivory, 0.005)
+  block(channel, [0.182, 0.043, 0], [0.052, 0.012, 0.03], 0xf1b62c, 0.004)
+  // Both halves meet at z=0. No solid wall traverses the pressure path or the vent.
+  for (const frontHalf of [false, true]) {
+    const s = frontHalf ? 1 : -1
+    const shell = frontHalf ? front : channel
+    const fluid = frontHalf ? front : gel
+    const chip = frontHalf ? front : die
+    const ceramic = frontHalf ? front : vent
+    const offset = (object, y) => y - object.position.y
+    block(shell, [0, 0.022, s * 0.03], [0.21, 0.014, 0.06], glass, 0.004)
+    block(shell, [0, -0.046, s * 0.06], [0.21, 0.149, 0.01], glass, 0.005)
+    block(shell, [0, 0, s * 0.025], [0.211, 0.03, 0.05], liquid, 0.004)
+    for (const side of [-1, 1]) {
+      block(shell, [side * 0.091, -0.056, s * 0.029], [0.026, 0.082, 0.058], glass, 0.004)
+      block(shell, [side * 0.081, -0.052, s * 0.026], [0.007, 0.074, 0.052], edge, 0.002)
+      block(chip, [side * 0.041, offset(chip, -0.079), s * 0.023], [0.018, 0.033, 0.046], navy, 0.002)
+      block(ceramic, [side * 0.056, offset(ceramic, -0.104), s * 0.029], [0.085, 0.017, 0.058], ivory, 0.002)
+      block(
+        ceramic,
+        [side * 0.058, offset(ceramic, -0.116), s * 0.029],
+        [0.089, 0.009, 0.058],
+        0x216876,
+        0.002
+      )
+      block(ceramic, [side * 0.017, offset(ceramic, -0.112), s * 0.027], [0.006, 0.033, 0.054], 0xa8c5d7)
+    }
+    block(fluid, [0, offset(fluid, -0.0385), s * 0.026], [0.155, 0.047, 0.052], fill, 0.002)
+    block(chip, [0, offset(chip, -0.079), s * 0.04], [0.067, 0.033, 0.012], navy)
+    block(ceramic, [0, offset(ceramic, -0.108), s * 0.037], [0.028, 0.025, 0.044], ivory)
+  }
+  const membraneMat = paint(0x274867, 0.38, 0.26)
+  membraneMat.side = T.DoubleSide
+  const sheets = []
+  for (const side of [-1, 1]) {
+    const g = new T.PlaneGeometry(0.065, 0.034, 32, 12)
+    g.rotateX(-Math.PI / 2)
+    g.translate(0, 0, side * 0.017)
+    solid(side < 0 ? die : front, g, membraneMat, [0, side < 0 ? 0.002 : -0.063, 0])
+    sheets.push(g)
+  }
+  // A clamped plate deflects under the liquid-to-air pressure difference.
+  // Amplitude is exaggerated. This is not a calibrated displacement model.
+  const strip = new T.PlaneGeometry(0.065, 0.0036, 32, 1)
+  solid(die, strip, navy, [0, 0, 0.0003])
+  const interfaceMesh = new T.PlaneGeometry(0.065, 0.047, 32, 1)
+  solid(gel, interfaceMesh, silicone, [0, 0.0005, 0])
+  function deflect(pressure) {
+    const amplitude = 0.012 * T.MathUtils.clamp(pressure / 200, -1, 1)
+    for (const geom of [...sheets, strip, interfaceMesh]) {
+      const pos = geom.attributes.position
+      for (let i = 0; i < pos.count; i++) {
+        const a = 1 - (pos.getX(i) / 0.0325) ** 2
+        const b = 1 - (pos.getZ(i) / 0.034) ** 2
+        const dy = amplitude * a * a * b * b
+        const y =
+          geom === strip
+            ? (i < 33 ? 0.0018 : -0.0018) - dy
+            : geom === interfaceMesh
+              ? i < 33
+                ? 0.0235
+                : -0.0235 - dy
+              : -dy
+        pos.setY(i, y)
+      }
+      pos.needsUpdate = true
+      geom.computeVertexNormals()
+    }
+  }
+  // Peripheral contacts and wire bonds. The cable is independent of the air port.
+  for (const s of [-1, 1]) {
+    for (const z of [-0.01, -0.031]) {
+      block(die, [s * 0.041, 0.003, z], [0.013, 0.002, 0.008], gold)
+      block(die, [s * 0.069, -0.029, z], [0.012, 0.003, 0.012], gold)
+      route(
+        die,
+        [
+          [s * 0.041, 0.004, z],
+          [s * 0.054, 0.021, z],
+          [s * 0.063, 0.009, z],
+          [s * 0.069, -0.029, z]
+        ],
+        0.00135,
+        gold
+      )
+    }
+  }
+  function arrow(x, y0, y1, mat, id) {
+    const part = group(detail, 'Pressure direction', [x, 0, 0.006], id)
+    const shoulder = y1 - 0.008 * Math.sign(y1 - y0)
+    bar(part, [0, y0, 0], [0, shoulder, 0], 0.0017, mat)
+    bar(part, [0, shoulder, 0], [0, y1, 0], 0.005, mat, 0.0001)
+  }
+  for (const x of [-0.027, 0, 0.027]) arrow(x, 0.006, -0.041, 0x075598, 'gel')
+  arrow(0, -0.147, -0.084, 0xe07a1f, 'vent')
+  block(cable, [-0.063, 0, 0], [0.076, 0.031, 0.036], ivory, 0.006)
+  for (let i = 0; i < 5; i++)
+    block(cable, [-0.047 + i * 0.008, 0, 0], [0.004, 0.032 - i * 0.001, 0.037], 0xb3c3d6, 0.001)
+  block(cable, [0.056, 0.001, 0], [0.145, 0.017, 0.029], 0xd5e3ed, 0.006)
+  const bubble = ball(channel, [-0.129, 0.005, 0.007], 0.007, crystal)
+  bubble.visible = false
+  return {
+    whole,
+    channel,
+    valve,
+    handle,
+    gel,
+    die,
+    vent,
+    cable,
+    bubble,
+    deflect,
+    explode(amount) {
+      front.visible = !amount
+      detail.visible = !!amount
+    }
+  }
+}
 
 </script>
 <script>
 /* Arrange the reusable instruments around the selected measurement path. */
-function makeRig(kit, type) {
+function makeRig(kit, type, design) {
   const {
     T,
     root,
@@ -3794,7 +4953,8 @@ function makeRig(kit, type) {
   }
   bar(source, [0.085, 0.192, 0], [0.18, 0.192, 0], 0.013, alloy)
   mark('source', source, [-0.06, 0.31, 0], ref ? '参考系统' : '压力源', [-0.53, 0.924, -0.025], 0.49)
-  const assembly = transducer(kit, root)
+  const inline = design === 'gel'
+  const assembly = inline ? gelTransducer(kit, root) : transducer(kit, root)
   const centre = new T.Vector3(-0.058, 0.972, 0.122)
   const support = group(bench, 'Sliding support', [-0.058, top, 0.023])
   block(support, [0, 0.008, 0], [0.236, 0.016, 0.183], 0x97aebf, 0.007)
@@ -3802,11 +4962,19 @@ function makeRig(kit, type) {
   contact(support, [0, 0.001, 0], 0.32, 0.242)
   bar(support, [0, 0.023, 0], [0, 0.237, 0], 0.014, steel)
   const clamp = block(support, [0, 0.187, 0.019], [0.072, 0.075, 0.048], ink, 0.01)
-  mark('dome', assembly.lid, [0.014, 0.097, 0.014], '传压隔膜', [-0.058, 0.97, 0.122], 0.45)
   mark('valve', assembly.valve, [0, 0.075, 0], '三通', [-0.237, 0.97, 0.122], 0.32)
-  mark('pad', assembly.pad, [0, -0.112, 0.004], '感压组件', [-0.058, 0.97, 0.086], 0.46)
-  mark('cable', assembly.pad, [0.252, -0.105, -0.016], '信号电缆', [0.202, 0.865, 0.15], 0.52)
-  assembly.pad.userData.part = 'pad'
+  if (inline) {
+    mark('channel', assembly.channel, [0.018, 0.019, 0], '液路', [-0.058, 0.972, 0.122], 0.51)
+    mark('gel', assembly.gel, [-0.051, 0, 0], '绝缘凝胶', [-0.058, 0.933, 0.122], 0.349)
+    mark('die', assembly.die, [0.029, 0, 0], '硅膜片', [-0.058, 0.907, 0.122], 0.265)
+    mark('vent', assembly.vent, [0, -0.022, 0], '参考气口', [-0.058, 0.863, 0.122], 0.32)
+    mark('cable', assembly.cable, [0.045, 0, 0], '四线电缆', [0.134, 0.874, 0.061], 0.39)
+  } else {
+    mark('dome', assembly.lid, [0.014, 0.097, 0.014], '传压隔膜', [-0.058, 0.97, 0.122], 0.45)
+    mark('pad', assembly.pad, [0, -0.112, 0.004], '感压组件', [-0.058, 0.97, 0.086], 0.46)
+    mark('cable', assembly.pad, [0.252, -0.105, -0.016], '四线电缆', [0.202, 0.865, 0.15], 0.52)
+    assembly.pad.userData.part = 'pad'
+  }
   const liquid = group(bench, 'Liquid path', [0, 0, 0], 'liquid')
   const signal = group(bench, 'Signal link', [0, 0, 0], 'cable')
   const reference = group(bench, 'Reference branch', [0, 0, 0], 'source')
@@ -3823,6 +4991,7 @@ function makeRig(kit, type) {
       0x1399ae
     )
   }
+  let microscope
   let mode = 'bench',
     height = 0
   const heightGuide = group(bench, 'Height relative to reference port', [0, 0, 0])
@@ -3850,11 +5019,25 @@ function makeRig(kit, type) {
     table.visible = bench.visible = !close
     const pos = centre.clone()
     if (!close) pos.y += delta * 0.0034
+    const lookingAtChip = inline && view === 'chip'
+    if (lookingAtChip && !microscope) microscope = bridgeMicroscope(kit, root)
+    if (microscope) {
+      microscope.whole.visible = lookingAtChip
+      microscope.whole.position.set(pos.x, pos.y - 0.065, pos.z)
+    }
+    assembly.whole.visible = !lookingAtChip
     assembly.whole.position.copy(pos)
     assembly.whole.scale.setScalar(close ? 1 : 0.9)
     assembly.explode(view === 'explode' ? 1 : 0)
     clamp.position.y = pos.y - top - 0.018
-    for (const id in parts) parts[id].hidden = close && !['valve', 'dome', 'pad', 'cable'].includes(id)
+    for (const id in parts) {
+      const section = ['die', 'vent', 'gel'].includes(id)
+      parts[id].hidden =
+        lookingAtChip ||
+        (close && ['source', 'scope', 'monitor', 'jig'].includes(id)) ||
+        (section && view !== 'explode') ||
+        (inline && id === 'cable' && !close)
+    }
     if (close) return
     const y = pos.y
     clearLeads(liquid)
@@ -3904,6 +5087,10 @@ function makeRig(kit, type) {
       }
     }
   }
+  function setPressure(value) {
+    if (mode === 'chip') microscope?.update(value)
+    else assembly.deflect?.(value)
+  }
   function update(p, out) {
     if ((out.height || 0) !== height) layout(mode, out.height || 0)
     if (heightGuide.userData.delta !== out.height) {
@@ -3913,6 +5100,7 @@ function makeRig(kit, type) {
     assembly.handle.rotation.z = out.vent ? Math.PI / 2 : 0
     for (const [i, h] of lever.entries()) h.rotation.x = out.switches?.[i] ? -0.65 : 0.65
     const pressure = out.pressure ?? 100
+    setPressure(out.vent ? 0 : out.height !== undefined ? 100 + Physics.head(out.height) : pressure)
     const refP =
       out.height !== undefined
         ? 100
@@ -3932,11 +5120,12 @@ function makeRig(kit, type) {
   }
   // Move the trace and gauge together, sampling the same input as the 2D plot.
   function sample(p, out, t) {
-    if (mode !== 'bench') return
     if (t < 0) {
       update(p, out)
       return
     }
+    if (out.trace && !out.vent && out.graph.xUnit === 's') setPressure(out.trace(t * out.graph.span))
+    if (mode !== 'bench') return
     const graph = out.graph
     if (scope && graph.lines) {
       drawScope(scope.unit.userData.screen, graph, t)
@@ -4094,16 +5283,32 @@ const partInfo = {
     '三通旋塞',
     '选择压力通路或大气参考通路。校零和正常测量的通路不同。转柄动画只表示状态变化，不代表某一型号的开关方向。'
   ],
+  channel: [
+    '一体式液路',
+    '这是一种外置一次性结构。蓝色液柱与下方的凝胶接触，压力经凝胶传给硅膜片。液体无须流过凝胶，流路和芯片也无须在使用现场拼装。左侧三通可改变液路的压力来源，右侧是冲洗端示意。'
+  ],
+  gel: [
+    '绝缘凝胶',
+    '浅绿色凝胶封住敏感元件和键合线，把液压传给硅膜片，同时把液体和芯片电路隔开。它随封装保留在原位。蓝箭头表示压力传递，芯片背面的空气另走参考孔。'
+  ],
+  die: [
+    '硅膜片与压敏电阻',
+    '硅膜片上下两侧分别感受液路压力和参考大气压。压差使膜片弯曲，表面的压敏电阻随应力改变，电桥两中点出现电位差。调节压力或播放第 01 课观察形变。位移经放大，金色弧线是键合线。'
+  ],
+  vent: [
+    '参考气口',
+    '橙色箭头指向膜片背面的气腔。气腔经基底小孔与大气相通，决定压力的参考端。液路侧通过三通通大气校零，两条路径互相隔开。气孔若堵塞，参考压力可能漂移。'
+  ],
   dome: [
     '传压隔膜',
     '透明流路把液压传给感压组件。检查接触面、密封和气泡。一次性一体式与可拆卸隔膜结构的试验边界可能不同。'
   ],
   pad: [
     '感压组件',
-    '白色组件与透明流路配合，圆形区域是压力传递界面。请切换到侧面观察导轨与圆面的位置。内部敏感结构按电阻桥举例，具体构造以器件资料为准。'
+    '白色组件接收透明流路隔膜传来的压力。正面观察金黄色圆形接触面，侧面看导轨。颜色只描述外观，不能确定材料或型号。CPJ840J6 是可拆式结构的资料示例。'
   ],
   cable: [
-    '信号电缆',
+    '四线电缆',
     '激励回路向传感器供能，差分信号回到仪器。另核对通气路径、接插件、引线定义与屏蔽，不以颜色推定引脚。'
   ],
   monitor: [
@@ -4148,6 +5353,7 @@ function createScene(onSelect) {
     kit,
     rig,
     kind,
+    inline,
     params,
     out,
     active = '',
@@ -4160,15 +5366,17 @@ function createScene(onSelect) {
     fitHeight,
     dirty = false
   let btns = {}
-  function mount(type, p, result) {
+  function mount(type, p, result, design) {
     params = p
     out = result
-    if (type !== kind) {
+    const key = type + '/' + design
+    inline = design === 'gel'
+    if (key !== kind) {
       if (release) release()
       kit?.detach(root)
       kit = createModelKit(root)
-      rig = makeRig(kit, type)
-      kind = type
+      rig = makeRig(kit, type, design)
+      kind = key
       release = EMCLab.lightLab(scene, false)
       btns = {}
       pins.replaceChildren()
@@ -4202,6 +5410,21 @@ function createScene(onSelect) {
       fitWidth = 0.82
       fitHeight = view === 'explode' ? 0.63 : 0.43
       aim.set(-0.044, 0.968, 0.072)
+      if (inline) {
+        const cut = view === 'explode'
+        fitWidth = cut ? 0.61 : 0.72
+        fitHeight = cut ? 0.352 : 0.381
+        yaw = cut ? -0.085 : -0.29
+        pitch = cut ? 0.075 : 0.36
+        aim.set(-0.048, 0.936, 0.12)
+        if (view === 'chip') {
+          fitWidth = 0.205
+          fitHeight = 0.193
+          yaw = -0.125
+          pitch = 1.2
+          aim.set(-0.058, 0.906, 0.122)
+        }
+      }
     }
     zoom = 1
     document
@@ -4212,8 +5435,10 @@ function createScene(onSelect) {
   function focus(id) {
     const part = rig.parts[id]
     if (!part) return
-    if (part.hidden) setView('bench')
-    if (['pad', 'dome', 'cable'].includes(id) && view !== 'explode') setView('explode')
+    if (view === 'chip' && id === 'valve') setView('sensor')
+    if (part.hidden && !['gel', 'die', 'vent', 'cable'].includes(id)) setView('bench')
+    if (['pad', 'dome', 'cable', 'channel', 'gel', 'die', 'vent'].includes(id) && view !== 'explode')
+      setView('explode')
     if (id === 'valve' && view === 'bench') setView('sensor')
     active = id
     if (view === 'bench') {
@@ -4221,12 +5446,18 @@ function createScene(onSelect) {
       if (['valve', 'dome'].includes(id)) aim.y += (out.height || 0) * 0.0034
     } else {
       part.object.getWorldPosition(aim)
-      if (id === 'cable') aim.add(new T.Vector3(0.205, -0.056, 0))
+      if (id === 'cable' && !inline) aim.add(new T.Vector3(0.205, -0.056, 0))
     }
     fitWidth = part.width
     fitHeight = part.width * 0.67
     yaw = id === 'cable' ? 0.4 : -0.145
     pitch = id === 'pad' ? 0.1 : 0.17
+    if (inline && ['gel', 'die', 'vent', 'channel'].includes(id)) {
+      yaw = 0
+      pitch = 0.045
+      if (id === 'channel') aim.y -= 0.034
+      if (id === 'vent') aim.y += 0.021
+    }
     zoom = 1
     draw()
   }
@@ -4276,11 +5507,20 @@ function createScene(onSelect) {
           y > h ||
           (active !== '' && id !== active)
         if (pin.hidden) continue
-        const below = id === 'pad' || id === 'cable'
+        const below = ['pad', 'cable', 'die', 'vent'].includes(id)
         let dx = 0,
           dy = below ? 31 : -32
         if (id === 'valve') dx = compact ? 0 : -15
         if (id === 'dome') dx = 18
+        if (id === 'gel') {
+          dx = compact ? -55 : -101
+          dy = 11
+        }
+        if (id === 'die') {
+          dx = compact ? 58 : 104
+          dy = 10
+        }
+        if (id === 'vent') dy = 37
         const half = pin.offsetWidth / 2
         const preferred = below ? 1 : -1
         const candidates = []
@@ -4365,7 +5605,9 @@ function createScene(onSelect) {
         o = o.parent
       }
       if (!o && part) {
-        onSelect(part === 'sensor' || part === 'liquid' ? 'dome' : part)
+        if (part === 'sensor' || part === 'liquid') part = inline ? 'channel' : 'dome'
+        if (part === 'cover') part = 'pad'
+        onSelect(part)
         break
       }
     }
@@ -4442,13 +5684,13 @@ function createScene(onSelect) {
 
 function fallbackScene(host, onSelect) {
   let view = 'bench',
-    type = 'bench'
+    type = 'bench',
+    inline = true
   function parts() {
     return [
       'source',
       'valve',
-      'dome',
-      'pad',
+      ...(inline ? ['channel', 'gel', 'die', 'vent'] : ['dome', 'pad']),
       'cable',
       type === 'jig' ? 'jig' : type === 'scope' ? 'scope' : 'monitor'
     ]
@@ -4460,11 +5702,12 @@ function fallbackScene(host, onSelect) {
         .map((id) => '<button data-part="' + id + '">' + partInfo[id][0] + '</button>')
         .join(' → ') +
       '</div>'
-    host.querySelectorAll('button').forEach((b) => (b.onclick = () => onSelect(b.dataset.part)))
+    // The shared document handler selects fallback buttons as well.
   }
   return {
-    mount(t) {
+    mount(t, p, out, design) {
       type = t
+      inline = design === 'gel'
       draw()
     },
     mode: () => view,
@@ -4502,7 +5745,8 @@ const collection = {
   sheet: '频响工作表',
   step: '频响讨论',
   note: '调平笔记',
-  npc: 'NPC 数据表',
+  npc: 'NPC-100/120 数据表',
+  cpj: 'CPJ840J6 说明书',
   npczh: 'NPC 中文表',
   sensor: '1620 数据表',
   manual: '研究型传感器',
@@ -4526,15 +5770,18 @@ const lessons = [
     rig: 'bench',
     aim: '沿着液路和信号线，找到压力变成电信号的位置。',
     levels: [
-      '液体把压力传到传压隔膜，感压元件把形变转换成电信号。监护仪提供激励，放大差分信号，再显示压力与波形。点选模型，观察每一段。',
-      '先标出压力源、液路、传压隔膜、传感器、电缆和监护仪。打开“拆解”，分别点选透明流路和白色感压组件，切换正面和背面查看接合面。图中外置传感器已放大，导管顶端型结构不同。',
+      '点“一体式凝胶”看液体怎样隔着凝胶推压硅膜片，再点“分体式隔膜”看透明流路与白色感压组件如何配合。两种示例都用电阻桥把形变转成微小的差分电压。',
+      '打开“电桥与接线”，按定位特征和观察方向核对端子。台架用转接线引出 EXC± 和 SIG±，前一对接稳压源，后一对跨接差分测量输入。点“型号对比”核实对应器件的激励范围。',
       '把电阻桥看成两组分压器。受压后，桥臂阻值的微小变化使两个中点产生电位差。若 Sn = 5 μV/V/mmHg，激励 6 V，每增加 1 mmHg，理想输出增加 30 μV。',
       '看到平线时，先分清压力源是否变化、液路是否连通、桥路是否有激励、差分输出是否变化，再看监护仪量程和滤波。电模拟能检查后级，不能证明前端液路正常。'
     ],
     refs: [
       ['s', 7, '范围'],
       ['m', 8, '201.3.201–204'],
-      ['app', 3, '结构'],
+      ['app', 3, '图 5 一体式剖面'],
+      ['npc', 2, '凝胶与参考孔'],
+      ['cpj', 15, '可拆压力罩'],
+      ['cpj', 16, '规格'],
       ['app', 5, '桥路'],
       ['bp', 28, '动脉波形'],
       ['trend', 1, '综述']
@@ -4614,6 +5861,9 @@ const lessons = [
     ],
     refs: [
       ['s', 14, '图 3'],
+      ['app', 5, '桥臂与中点'],
+      ['npc', 3, '焊盘接法'],
+      ['s', 9, '连接信息'],
       ['s', 17, '5.3.3.1–3'],
       ['s', 10, '4.2.3'],
       ['jig', 1, '接线与电路'],
@@ -5013,25 +6263,30 @@ const presets = [
 const snSelect = select('snIndex', '标称灵敏度 · μV/V/mmHg', '5', '40')
 const experiments = {
   chain: {
-    init: { pressure: 100, exc: 6, snIndex: 0 },
-    controls: () => [
-      range('pressure', '平均压力', 30, 260, 1, 'mmHg'),
+    init: { pressure: 100, exc: 6, snIndex: 0, steady: 0 },
+    controls: (p) => [
+      select('steady', '压力输入', '模拟脉动', '静态台架'),
+      p.steady
+        ? range('pressure', '静态压力', -30, 300, 1, 'mmHg')
+        : range('pressure', '平均压力', 30, 260, 1, 'mmHg'),
       range('exc', '激励电压', 4, 8, 0.5, 'V'),
       snSelect
     ],
     calc(p) {
       const sn = [5, 40][p.snIndex],
         gain = sn * p.exc
-      const source = makeWave(p.pressure)
-      const graph = scaleWave('模拟动脉压波形', source)
+      const source = makeWave(p.pressure, p.steady ? 0 : 1)
+      const graph = scaleWave(p.steady ? '静态压力 · 稳态输入' : '模拟动脉压波形', source)
       graph.lines[0].name = '传感器输入'
       return measured(
         [
-          ['平均压力', p.pressure + ' mmHg'],
-          ['平均桥路输出', num((gain * p.pressure) / 1000, 3) + ' mV'],
+          [p.steady ? '静态压力' : '平均压力', p.pressure + ' mmHg'],
+          [p.steady ? '差分输出' : '平均桥路输出', num((gain * p.pressure) / 1000, 3) + ' mV'],
           ['换算系数', num(gain, 1) + ' μV/mmHg']
         ],
-        '调节激励，观察桥路输出如何变化。理想换算使用实际激励，压力示值保持不变。',
+        p.steady
+          ? '零压时理想全桥平衡。把压力降到零以下，观察两组电阻的变化方向互换，输出变为负值。'
+          : '调节激励，观察桥路输出如何变化。理想换算使用实际激励，压力示值保持不变。',
         graph,
         { pressure: p.pressure, trace: source }
       )
@@ -6682,6 +7937,25 @@ let readerPage = 1,
   readerZoom = 1,
   readerMode = 'image'
 function openDoc(key, n, keep = false) {
+  if (!keep && el('dialog').open && el('dialog').classList.contains('study')) {
+    // Keep the live DOM so entries, selected probes and unexported readings survive a source check.
+    const content = el('dialogBody'),
+      children = Array.from(content.childNodes),
+      scroll = content.scrollTop
+    const title = el('dialogTitle').textContent
+    const back = document.createElement('button')
+    back.id = 'resumeStudy'
+    back.textContent = '返回专题'
+    el('close').before(back)
+    back.onclick = () => {
+      modal(title, '', 'study')
+      content.replaceChildren(...children)
+      content.scrollTop = scroll
+      back.remove()
+      el('close').focus({ preventScroll: true })
+    }
+    el('dialog').addEventListener('close', () => back.remove(), { once: true })
+  }
   const doc = local?.docs[key]
   if (!doc) {
     modal(
@@ -6853,9 +8127,13 @@ function searchEntries() {
   const terms = {
     source: 'pressure reference',
     valve: 'stopcock',
-    dome: 'dome diaphragm',
-    pad: 'pressure transducer sensing element',
-    cable: 'transducer cable',
+    channel: '一体式 fluid path',
+    gel: '一体式 dielectric gel 凝胶封装',
+    die: 'MEMS silicon diaphragm 压敏电阻',
+    vent: 'vent hole 参考大气',
+    dome: '分体式 dome diaphragm',
+    pad: '分体式 金黄色圆面 pressure transducer sensing element',
+    cable: '信号电缆 transducer cable',
     monitor: 'patient monitor',
     scope: 'oscilloscope',
     jig: 'bridge test fixture'
@@ -6864,6 +8142,59 @@ function searchEntries() {
     const lab = id === 'scope' ? 'step' : id === 'jig' ? 'bridge' : 'chain'
     add('model-' + id, 0, title + ' · ' + terms[id], '三维模型', description, lab + '/' + id)
   }
+  add(
+    'model-chip',
+    0,
+    '压敏电阻 R1 至 R4 · 惠斯通全桥',
+    '三维模型',
+    '显微示意放大硅膜片四个桥臂的阻值变化，比较静态负压、平衡零点和正压。',
+    'chain/chip',
+    '芯片 膜片 桥臂 全桥'
+  )
+  const studyIndex = [
+    [
+      'specs',
+      '传感器型号与参数',
+      'CPJ840J6 配套压力罩与 NPC-100 / 120 医用绝缘凝胶，核对量程、激励电压、介电击穿、绝缘电阻与漏电流。',
+      '耐压 一体式 分体式'
+    ],
+    [
+      'principle',
+      '惠斯通电桥 · 两组分压器',
+      '四个压敏电阻的平衡、差分、共模与零点偏移。可在菱形和两组分压器之间切换。',
+      'wheatstone 电阻桥 桥臂'
+    ],
+    [
+      'wiring',
+      '四线接口与示波器',
+      '转接板引出 EXC+、EXC−、SIG+、SIG−，连接直流稳压源和差分输入。对照 NL108A、NPC-100、1620、MR400 的接口资料。',
+      '线色 线缆 剥线 插座 插头 孔位 焊盘 配线 针脚'
+    ],
+    [
+      'meters',
+      '万用表测点与开关',
+      '点选红黑表笔，测 V1、V2、V3、Vo、Vc、Vx、Vy，练习输入阻抗、输出阻抗、对称性与失调。',
+      '接法 电压 S1 S2'
+    ],
+    [
+      'survey',
+      '原始记录与换版',
+      '对照 2010 和 2025 版的检验项目，含记录字段、仪器信息和 ANSI/AAMI BP22 官方目录。',
+      '清单 表单'
+    ]
+  ]
+  for (const [key, title, body, tags] of studyIndex)
+    add('study-' + key, 0, title, '接线与记录', body, 'chain/' + key, tags)
+  for (const v of surveyItems)
+    add(
+      'sheet-' + v.key,
+      0,
+      v.title + ' · ' + (v.now || '旧版 ' + v.old),
+      '记录清单',
+      v.measure + ' ' + v.fields.split('|').join('、') + '。' + v.review,
+      v.lab + '/survey/' + v.key,
+      [v.old, v.method, v.group].join(' ')
+    )
   for (const [i, c] of investigations.entries())
     add('cases', i + 1, c.title, '故障推演', c.scene + ' ' + c.why)
   for (const row of comparisons)
@@ -6995,8 +8326,12 @@ function searchPage() {
           const where =
             e.group === '三维模型'
               ? '查看部件'
-              : e.group === '课程'
-                ? '实验讲解'
+              : e.lab
+                ? e.group === '课程'
+                  ? '实验讲解'
+                  : e.group === '记录清单'
+                    ? '查看字段'
+                    : '打开专题'
                 : e.k === 'cases'
                   ? '案例 ' + e.n
                   : doc && doc.ext !== 'pdf'
@@ -7460,7 +8795,9 @@ function helpDialog() {
   modal(
     'IBP Atlas · 使用说明',
     '<h3>先学哪条线？</h3><p>入门先看 01–03。做传感器试验看 04–08，做监护仪整机看 09–11，最后用 12–14 复核防护、EMC 与报警。实验顺序为教学安排，正式验证须核查 201.5.8。</p>' +
-      '<h3>操作模型</h3><p>点击标注或模型聚焦。左键拖动旋转，右键拖动平移，滚轮或双指缩放。点“拆解”看传感器，选中部件后用左下角切换正面、侧面和背面。“下一件”沿测量链切换部件，“实验台”返回全景。底部演示沿曲线移动游标或逐项读数。</p>' +
+      '<h3>操作模型</h3><p>点击标注或模型聚焦。左键拖动旋转，右键拖动平移，滚轮或双指缩放。点“一体式凝胶”看剖面，点“桥臂”看四个压敏电阻，点“分体式隔膜”看拆解。选中部件后用左下角切换正面、侧面和背面。“下一件”沿测量链切换部件，“实验台”返回全景。底部演示沿曲线移动游标或逐项读数。</p>' +
+      '<h3>电桥与接线</h3><p>从“型号对比”核实范围和激励，在“电桥原理”切换菱形与两组分压器。“四线接法”展示转接、接口方向与差分输入。“表笔测点”可点图中端子或用列表选择红黑笔，按读数计算阻抗、对称性与失调。</p>' +
+      '<h3>记录清单</h3><p>按主题、版本或条号查看 25 张卡，按需导出记录字段。旧表中同一组温度读数分成三个主题讲解。已读进度存在当前浏览器，专题中的练习读数关闭后重置。</p>' +
       '<h3>回查原文</h3><p>' +
       (local
         ? '按 / 打开资料检索。可输入条号、连续词或空格分隔的多个词。检索包括标题、章节标签和可提取文字。读原页时可用左右方向键翻页。OCR 可能误识，数字和公式以页图为准。'
@@ -8023,6 +9360,1702 @@ function compareBtn(refs, attr) {
 
 </script>
 <script>
+/* Every node potential in this lesson is expressed in volts, relative to EXC−.
+ * That choice of a mathematical origin does not imply an earth connection. */
+const BridgeCircuit = (() => {
+  const labels = { supply: '源 +', ep: 'EXC+', en: 'EXC−', sp: 'SIG+', sn: 'SIG−', m: '并点 M' }
+  const pairs = {
+    V1: ['supply', 'en'],
+    V2: ['ep', 'en'],
+    V3: ['sp', 'sn'],
+    Vp: ['sp', 'en'],
+    Vn: ['sn', 'en'],
+    Vx: ['m', 'en'],
+    Vy: ['ep', 'm']
+  }
+  // Opposing fractional changes in the four active gauges. Drift adds ohms to R1 only.
+  function full({ pressure, exc, sensitivity, drift = 0 }) {
+    const k = pressure * sensitivity * 1e-6
+    const r1 = 1000 * (1 - k) + drift,
+      r2 = 1000 * (1 + k),
+      r3 = 1000 * (1 + k),
+      r4 = 1000 * (1 - k)
+    const sp = (exc * r2) / (r1 + r2),
+      sn = (exc * r4) / (r3 + r4)
+    return { arms: [r1, r2, r3, r4], nodes: { ep: exc, en: 0, sp, sn }, diff: sp - sn, cm: (sp + sn) / 2 }
+  }
+  // Independent port model including calibration/compensation. Do not derive
+  // Zin/Zout from the four illustrative 1 kΩ arms above.
+  function fixture({ task, zin, zout, ratio, uv, sensitivity, s1, s2 }) {
+    const symmetry = task === 2
+    const exc = 6
+    const supply = exc * (1 + (s1 ? 0 : 1000 / zin))
+    const vo = task === 3 ? uv * 1e-6 : task === 1 ? 0.003 : 0
+    const vc = (vo * 1000) / (1000 + zout)
+    const diff = s2 ? vc : vo
+    const vy = exc / (1 + ratio),
+      vx = exc - vy
+    const nodes = symmetry
+      ? { ep: exc, en: 0, m: vx }
+      : { ep: exc, en: 0, supply, sp: exc / 2 + diff / 2, sn: exc / 2 - diff / 2 }
+    const inputResult = !s1 && !s2 ? (1000 * exc) / (supply - exc) : null
+    const outputResult = s1 && vc !== 0 ? 1000 * (vo / vc - 1) : null
+    return { nodes, exc, supply, vo, vc, vx, vy, inputResult, outputResult, offset: uv / (sensitivity * exc) }
+  }
+  function measure(nodes, red, black) {
+    if (!Object.hasOwn(nodes, red) || !Object.hasOwn(nodes, black)) return null
+    return nodes[red] - nodes[black]
+  }
+  function preset(task) {
+    return {
+      task,
+      s1: task !== 0,
+      s2: false,
+      red: task === 0 ? 'supply' : task === 2 ? 'm' : 'sp',
+      black: task === 0 || task === 2 ? 'en' : 'sn'
+    }
+  }
+  return { labels, pairs, full, fixture, measure, preset }
+})()
+
+</script>
+<script>
+/* Annotated circuit illustrations. Pins carrying the same name are the same node. */
+const BenchDraw = (() => {
+  const c = {
+    ink: '#294661',
+    grey: '#60788f',
+    blue: '#135fc9',
+    teal: '#00847d',
+    red: '#bf3d3d',
+    gold: '#b66a0e',
+    line: '#cedeea',
+    dark: '#102b44'
+  }
+  const wireColor = { ep: '#b7473e', en: '#334d6b', sp: '#008179', sn: '#7045bc' }
+  const text = (x, y, body, fill = c.ink, size = 15, anchor = 'middle', weight = 600) =>
+    `<text x="${x}" y="${y}" text-anchor="${anchor}" fill="${fill}" font-weight="${weight}" font-size="${size}">${body}</text>`
+  const path = (d, color = c.ink, w = 2.5, extra = '') =>
+    `<path d="${d}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`
+  const box = (x, y, w, h, fill = '#fff', edge = c.line, r = 8) =>
+    `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${edge}" stroke-width="1.4"/>`
+  const dot = (x, y, r = 4, fill = c.ink, stroke = 'none', w = 1) =>
+    `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${w}"/>`
+  const svg = (title, w, h, content) =>
+    `<svg class="circuitGraphic" viewBox="0 0 ${w} ${h}" role="img" aria-label="${title}" xmlns="http://www.w3.org/2000/svg">${content}</svg>`
+  function terminal(state, id, x, y) {
+    const red = state.red === id,
+      black = state.black === id
+    const desc = BridgeCircuit.labels[id]
+    return `<g class="testJack" data-terminal="${id}"><title>${desc} · 点击放置表笔</title>
+    ${dot(x, y, 18, 'transparent')}
+    ${red && black ? dot(x, y, 14, '#fff', c.dark, 3) : ''}
+    ${dot(x, y, red || black ? 10 : 6, 'white', red ? c.red : black ? c.dark : c.blue, red || black ? 4 : 2.5)}
+    ${red || black ? dot(x, y, 4, red ? c.red : c.dark) : ''}</g>`
+  }
+  function resistor(a, b, tone = c.ink) {
+    const [x, y] = a,
+      [xx, yy] = b
+    const length = Math.hypot(xx - x, yy - y),
+      m = length / 2
+    return `<g transform="translate(${x} ${y}) rotate(${(Math.atan2(yy - y, xx - x) * 180) / Math.PI})">
+     ${path(`M0 0 H${m - 29} M${m + 29} 0 H${length}`)}
+     ${path(`M${m - 29} 0 l5 -9 8 18 8 -18 8 18 8 -18 8 18 8 -18 5 9`, tone, 3.5)}</g>`
+  }
+  function bridge(s, j) {
+    const split = s.shape === 1
+    const ep = [330, 49],
+      en = [330, 321],
+      sp = [186, 185],
+      sn = [474, 185]
+    const line = split
+      ? [
+          [[186, 49], sp],
+          [sp, [186, 321]],
+          [[474, 49], sn],
+          [sn, [474, 321]]
+        ]
+      : [
+          [ep, sp],
+          [sp, en],
+          [ep, sn],
+          [sn, en]
+        ]
+    const pos = split
+      ? [
+          [115, 108],
+          [115, 246],
+          [545, 108],
+          [545, 246]
+        ]
+      : [
+          [184, 75],
+          [184, 280],
+          [476, 75],
+          [476, 280]
+        ]
+    let body = split ? path('M186 49H474 M186 321H474') : ''
+    body += path('M330 34V49 M330 321V338 M128 185H186 M474 185H532')
+    for (const [i, [a, b]] of line.entries()) {
+      const value = j.arms[i],
+        tone = value > 1000 ? c.red : value < 1000 ? c.blue : c.grey
+      const [x, y] = pos[i]
+      body +=
+        resistor(a, b, tone) +
+        text(x, y, `R${i + 1} ${value > 1000 ? '↑' : value < 1000 ? '↓' : '＝'}`, tone, 17) +
+        text(x, y + 21, num(value, 3) + ' Ω', tone, 15)
+    }
+    body +=
+      text(330, 24, 'EXC+   ' + num(s.exc, 1) + ' V', wireColor.ep, 17) +
+      text(330, 359, 'EXC−   0 V', wireColor.en, 17) +
+      text(74, 180, 'SIG+', wireColor.sp, 17) +
+      text(74, 202, num(j.nodes.sp, 6) + ' V', c.ink, 15) +
+      text(586, 180, 'SIG−', wireColor.sn, 17) +
+      text(586, 202, num(j.nodes.sn, 6) + ' V', c.ink, 15)
+    body +=
+      box(232, 155, 196, 60, '#edf7ff', '#ccdff4', 10) +
+      text(330, 176, '差分  SIG+ − SIG−', c.grey, 14) +
+      text(330, 201, signed(j.diff * 1e3, 3) + ' mV', c.blue, 21)
+    for (const [key, [x, y]] of Object.entries({ ep, en, sp, sn })) body += terminal(s, key, x, y)
+    return svg('四个压敏电阻组成的惠斯通全桥，激励接上下端，信号从左右中点取出', 660, 376, body)
+  }
+  function fixture(s, j) {
+    const sym = s.task === 2
+    let body =
+      box(13, 54, 139, 269, '#ecf3fc', '#aec5dd', 12) +
+      text(82, 90, '传感器', c.dark, 19) +
+      text(82, 113, '被测电桥', c.grey, 14)
+    const diamond = [
+      [82, 134],
+      [30, 185],
+      [82, 236],
+      [134, 185]
+    ]
+    for (const [i, p] of diamond.entries()) body += resistor(p, diamond[(i + 1) % 4])
+    body += text(
+      82,
+      270,
+      sym ? '信号端并接' : s.task === 1 ? '约 100 mmHg' : s.task === 3 ? '零压力' : '直流分压',
+      c.blue,
+      14
+    )
+    body +=
+      path('M152 88H298 M413 88H565 M152 165H565') +
+      box(565, 69, 81, 113, '#eaf6ff', '#accce4') +
+      text(604, 101, '+  DC', c.blue, 16) +
+      text(605, 129, num(j.supply, 2) + ' V', c.ink, 15) +
+      text(604, 166, '−', c.blue, 21) +
+      text(180, 65, 'EXC+', wireColor.ep, 16) +
+      text(180, 146, 'EXC−', wireColor.en, 16)
+    function meter(x, y, y2, label) {
+      const mid = (y + y2) / 2
+      return (
+        path(`M${x} ${y} V${y2}`, c.grey, 1.8) +
+        dot(x, y) +
+        dot(x, y2) +
+        dot(x, mid, 22, '#fff', c.blue, 2) +
+        text(x, mid + 6, label, c.blue, 17)
+      )
+    }
+    function sw(x, y, close, key, rotate = 0) {
+      return `<g class="testJack" data-contact="${key}" transform="translate(${x} ${y}) rotate(${rotate})">
+    <title>切换 ${key.toUpperCase()}</title>${box(-9, -25, 67, 36, 'transparent', 'none')}
+    ${path(`M0 0L46 ${close ? 0 : -21}`, c.blue, 3)}
+    ${dot(0, 0, 4, '#fff', c.ink, 2) + dot(46, 0, 4, '#fff', c.ink, 2)}</g>`
+    }
+    if (sym) {
+      body += path('M298 88H413 M152 235H320V309H152 M320 276H397')
+      body += text(355, 64, '直流 6 V', c.blue, 15) + dot(320, 276, 5)
+      body += text(181, 216, 'SIG+', wireColor.sp, 16) + text(181, 294, 'SIG−', wireColor.sn, 16)
+      body +=
+        box(425, 211, 221, 129, '#fff7e8', '#efdec2') +
+        text(535, 238, '5.3.3.3 · 同一并点 M', c.gold, 16) +
+        text(535, 267, 'Vx = M − EXC−') +
+        text(535, 293, 'Vy = EXC+ − M') +
+        text(535, 318, 'Vx + Vy = 6 V', c.blue, 15) +
+        text(371, 256, 'M', c.gold, 20) +
+        terminal(s, 'm', 397, 276)
+    } else {
+      body +=
+        resistor([298, 88], [413, 88]) +
+        text(355, 119, '1 000 Ω') +
+        path('M298 88V40H332 M378 40H413V88') +
+        dot(298, 88) +
+        dot(413, 88) +
+        sw(332, 40, s.s1, 's1') +
+        text(270, 45, 'S1', c.blue, 16) +
+        meter(495, 88, 165, 'V1') +
+        meter(247, 88, 165, 'V2') +
+        path('M152 224H565 M142 336H565 M142 336V323') +
+        text(181, 207, 'SIG+', wireColor.sp, 16) +
+        text(192, 361, 'SIG−', wireColor.sn, 16) +
+        meter(495, 224, 336, 'V3') +
+        box(565, 206, 81, 147, '#ecf7f6', '#add6ce') +
+        text(605, 236, '+', c.teal, 18) +
+        text(605, 274, '数字', c.teal) +
+        text(605, 295, '万用表', c.teal) +
+        text(605, 341, '−', c.teal, 20) +
+        resistor([340, 224], [340, 286]) +
+        path('M340 332V336') +
+        sw(340, 286, s.s2, 's2', 90) +
+        dot(340, 224) +
+        dot(340, 336) +
+        text(397, 259, '1 000 Ω') +
+        text(385, 316, 'S2', c.blue, 16) +
+        terminal(s, 'sp', 215, 224) +
+        terminal(s, 'sn', 215, 336) +
+        terminal(s, 'supply', 531, 88)
+    }
+    body += terminal(s, 'ep', 215, 88) + terminal(s, 'en', 215, 165)
+    return svg(
+      sym
+        ? '对称性专用并接测点，信号端合为 M'
+        : 'YY 0781—2025 图 3 教学重绘，S1 控制激励串阻，S2 控制信号负载',
+      660,
+      378,
+      body
+    )
+  }
+
+  function hookup(s, j) {
+    const swapped = s.fault === 1,
+      openExc = s.fault === 2,
+      openSig = s.fault === 3
+    const plus = swapped ? 318 : 230,
+      minus = swapped ? 230 : 318
+    let b =
+      box(12, 72, 114, 230, '#e7f0f9', '#b7cee2', 11) +
+      text(69, 111, '传感器', c.dark, 18) +
+      text(69, 260, num(s.pressure, 0), c.blue, 19) +
+      text(69, 281, 'mmHg', c.grey, 14) +
+      path('M69 140L33 179L69 218L105 179Z', c.blue, 3) +
+      path('M69 126V140M69 218V232M22 179H33M105 179H116', c.blue) +
+      text(69, 185, '桥', c.ink, 17) +
+      box(125, 156, 64, 57, '#49627b', '#294661', 6) +
+      path('M138 160V209M148 160V209M158 160V209', '#8ca4b9', 4) +
+      box(266, 15, 123, 337, '#f1f6fb', '#b7cee2', 11) +
+      text(327, 40, '四线转接板', c.ink, 16) +
+      box(479, 34, 163, 141, '#e5edf4', '#b9cddd', 10) +
+      text(561, 61, '直流稳压源', c.ink, 17) +
+      box(505, 78, 120, 52, c.dark, 'none', 5) +
+      text(565, 111, num(s.exc, 2) + ' V', '#a6fae1', 22) +
+      text(564, 155, openExc ? '回路断开' : '激励供电', openExc ? c.red : c.grey, 14) +
+      box(479, 193, 163, 169, '#e5edf4', '#b9cddd', 10) +
+      text(561, 215, '示波器 · 差分', c.ink, 16) +
+      box(505, 225, 125, 85, '#102c41', 'none', 5)
+    for (let x = 516; x < 630; x += 16) b += path(`M${x} 231V304`, '#27465e', 1)
+    for (let y = 241; y < 305; y += 18) b += path(`M510 ${y}H625`, '#27465e', 1)
+    if (openSig || openExc) b += text(567, 274, '无有效信号', '#ffdf92', 14)
+    else {
+      // Screen height auto-ranges to the largest absolute value in the two cycles.
+      const y = Array.from(
+        { length: 155 },
+        (_, i) =>
+          1000 *
+          BridgeCircuit.full({ ...s, pressure: s.pressure + (s.pulse ? Physics.wave(i / 92) : 0) }).diff *
+          (swapped ? -1 : 1)
+      )
+      const limit = Math.max(0.15, ...y.map(Math.abs))
+      b += path('M511 267H625', '#7595ae', 1.1, 'stroke-dasharray="4 4"')
+      b += path(
+        y
+          .map(
+            (v, i) =>
+              (i ? 'L' : 'M') + (511 + i * 0.733).toFixed(2) + ' ' + (267 - (34 * v) / limit).toFixed(2)
+          )
+          .join(' '),
+        '#79f3d5',
+        2.2
+      )
+    }
+    b += text(
+      565,
+      338,
+      openExc || openSig ? '—' : signed(1e3 * j.diff * (swapped ? -1 : 1), 3) + ' mV',
+      openExc || openSig ? c.grey : c.teal,
+      16
+    )
+    const ports = [
+      ['ep', 73, 73],
+      ['en', 139, 139],
+      ['sp', 230, plus],
+      ['sn', 318, minus]
+    ]
+    for (const [i, [id, y, out]] of ports.entries()) {
+      const tint = wireColor[id]
+      const broken = (id === 'ep' && openExc) || (id === 'sp' && openSig)
+      b += path(`M183 ${165 + i * 13} C222 ${165 + i * 13} 217 ${y} 259 ${y}H288`, tint, 5)
+      b += path(`M370 ${y} H398 ${broken ? `M429 ${out}` : `L458 ${out}`}H478`, tint, 4)
+      if (broken) b += dot(398, y, 5, '#fff', tint, 3) + dot(429, y, 5, '#fff', tint, 3)
+      b +=
+        dot(287, y, 7, '#fff', tint, 3) +
+        dot(370, y, 7, '#fff', tint, 3) +
+        text(328, y + 5, BridgeCircuit.labels[id], tint, 15) +
+        dot(479, out, 11, 'white', out === 73 || out === 230 ? c.red : c.ink, 3) +
+        text(479, out + 5, out === 73 || out === 230 ? '+' : '−', c.ink, 16)
+    }
+    b +=
+      text(201, 53, '激励回路', c.grey, 15) +
+      text(206, 337, '差分输出', c.grey, 15) +
+      text(327, 188, '同名直通', c.grey, 14)
+    return svg(
+      '电缆转接板将 EXC 两线接直流稳压源，将 SIG 两线接示波器差分输入。仅用颜色区分教学线条。',
+      660,
+      377,
+      b
+    )
+  }
+  function connector(key) {
+    if (key === 'amp') {
+      const pins = [
+        ['sp', -1, -1, '+ INPUT'],
+        ['sn', 1, -1, '− INPUT'],
+        ['en', -1, 1, '− BRIDGE EXC.'],
+        ['ep', 1, 1, '+ BRIDGE EXC.']
+      ]
+      let b = dot(192, 108, 89, '#f4f8fc', '#728da9', 3) + dot(192, 108, 81, '#fff', '#adc0d2', 2)
+      for (const [id, sx, sy, label] of pins) {
+        const x = 192 + sx * 36,
+          y = 108 + sy * 36,
+          tint = wireColor[id]
+        b +=
+          path(`M${x} ${y}H${192 + sx * 100}`, tint, 1.7) +
+          dot(x, y, 11, 'white', tint, 3) +
+          dot(x, y, 5, tint) +
+          text(192 + sx * 139, y - 4, BridgeCircuit.labels[id], tint, 16) +
+          text(192 + sx * 139, y + 14, label, c.grey, 12)
+      }
+      b += box(183, 180, 18, 18, c.dark, c.dark, 1) + text(192, 218, '定位标记朝下', c.grey, 13)
+      return svg(
+        'NL108A 前面板插座正视，左上 SIG+，右上 SIG−，左下 EXC−，右下 EXC+，下方为定位标记',
+        384,
+        226,
+        b
+      )
+    }
+    if (key === 'npc') {
+      let b =
+        box(78, 10, 228, 151, '#ebefe9', '#adbbbf', 4) +
+        box(96, 27, 49, 23, '#c4ceca') +
+        box(243, 27, 39, 23, '#c4ceca') +
+        dot(192, 56, 6, 'white', '#94a6af')
+      ;['ep', 'sp', 'sn', 'en'].forEach((id, i) => {
+        const x = 109 + i * 55
+        const halves = i === 1 || i === 2
+        b += box(x - 15, 93, 30, halves ? 22 : 55, '#d3ac5a', '#ad8535', 2)
+        if (halves)
+          b += box(x - 15, 126, 30, 22, '#d3ac5a', '#ad8535', 2) + path(`M${x} 109V132`, wireColor[id], 5)
+        b += text(x, 88, String(i + 1), c.ink, 16) + text(x, 186, BridgeCircuit.labels[id], wireColor[id], 15)
+      })
+      return svg(
+        'NPC-100 系列焊盘面，1 到 4 为正激励、正信号、负信号、负激励。2、3 各自有两半。',
+        384,
+        202,
+        b
+      )
+    }
+
+    if (key === 'pad') {
+      let b = ''
+      const layouts = [
+        [31, 19, 19, 31],
+        [20, 20, 20, 46],
+        [21, 21, 21, 21]
+      ]
+      layouts.forEach((widths, n) => {
+        const top = n * 84 + 7
+        b += text(42, top + 40, '类型 ' + (2 + n), c.ink, 15) + box(88, top, 277, 67, '#ebefe9', '#acbfc1', 5)
+        const names = ['+E', '+O', '−O', '−E']
+        const colors = [wireColor.ep, wireColor.sp, wireColor.sn, wireColor.en]
+        ;[139, 201, 258, 320].forEach((x, i) => {
+          b +=
+            text(x, top + 23, names[i], colors[i], 15) +
+            box(x - widths[i] / 2, top + 32, widths[i], 34, '#dcbe77', '#b4893f', 2)
+        })
+      })
+      return svg('1620 焊盘形式 2、3、4，从左至右为 +E、+O、−O、−E。为教学放大，间距不按比例。', 384, 258, b)
+    }
+    const pins = [
+      ['A', 'sn'],
+      ['B', 'ep'],
+      ['C', 'sp'],
+      ['D', 'en'],
+      ['E', 'shield']
+    ]
+    let b = text(192, 28, 'MS-3106A 14S-6P', c.ink, 18)
+    pins.forEach(([letter, id], i) => {
+      const col = i * 75 + 42
+      b +=
+        box(col - 31, 52, 62, 80, '#eef4fa', '#bdcede') +
+        text(col, 83, letter, c.ink, 21) +
+        text(col, 112, id === 'shield' ? '屏蔽' : BridgeCircuit.labels[id], wireColor[id] || c.grey, 15)
+    })
+    return svg(
+      'MR400 适配线针名与功能对应表，不表示物理方位',
+      384,
+      156,
+      b + text(192, 153, '功能对照，非插头视图', c.grey, 13)
+    )
+  }
+  return { bridge, fixture, hookup, connector }
+})()
+
+</script>
+<script>
+/* Standalone study controls never write over a lesson's readings or records. */
+let benchState
+function startBenchStudy() {
+  const { pressure, exc, snIndex, steady } = settings.chain
+  const task = lesson.id === 'offset' ? 3 : settings.bridge.task
+  benchState = {
+    core: {
+      pressure,
+      exc,
+      sensitivity: [5, 40][snIndex],
+      shape: 0,
+      drift: 0,
+      red: 'sp',
+      black: 'sn',
+      fault: 0,
+      pulse: steady ? 0 : 1,
+      connector: 'amp',
+      tip: 'red'
+    },
+    test: {
+      ...settings.bridge,
+      ...BridgeCircuit.preset(task),
+      uv: settings.offset.uv,
+      sensitivity: [5, 40][settings.offset.snIndex],
+      tip: 'red',
+      readings: {}
+    }
+  }
+}
+const probeNames = {
+  V1: 'V1 · 源端',
+  V2: 'V2 · 激励',
+  V3: 'V3 · 信号',
+  Vp: 'SIG+ 对 EXC−',
+  Vn: 'SIG− 对 EXC−',
+  Vx: 'Vx · 下半桥',
+  Vy: 'Vy · 上半桥'
+}
+const meterTasks = [
+  ['激励阻抗', '5.3.3.1', '保持 S1、S2 断开，调节到桥上 V2 = 6 V，再读源端 V1。串联电阻上的压降为 V1 − V2。'],
+  [
+    '输出阻抗',
+    '5.3.3.2',
+    'S1 闭合，直流 6 V，施加约 100 mmHg。V3 的两支表笔不动，先断开 S2 记录 Vo，再闭合 S2 记录 Vc。'
+  ],
+  [
+    '对称性',
+    '5.3.3.3',
+    '仅在电阻桥对称性试验时，将 SIG+ 和 SIG− 接成一个公共测点 M。跨下半桥测 Vx，跨上半桥测 Vy。此时不能测正常差分输出。'
+  ],
+  [
+    '失调',
+    '5.3.3.5',
+    'S1 闭合、S2 断开，直流 6 V，压力为零。读取 V3，按标称灵敏度换算为等效压力。记录原始电压的正负号。'
+  ]
+]
+const terminalExamples = {
+  amp: [
+    'NL108A',
+    '四触点 · 压力放大器',
+    '正对前面板插座，下方定位标记朝下。上排左、右为正、负输入，下排左、右为负、正激励。放大器的 INPUT 接传感器的 SIG。厂家说明此视图也对应配套插头的焊线面，插头对插面需另核方向。',
+    '仅演示研究用放大器的方位。其激励由模块提供，不与外部电源并联。'
+  ],
+  npc: [
+    'NPC-100',
+    '封装焊盘 · 非成品插头',
+    '按厂图从焊盘面看，四个编号靠下，左至右为 1 正激励、2 正输出、3 负输出、4 负激励。第 2、3 号焊盘各分两半，分别连接同号的两半。',
+    '正常工作时，2 号和 3 号是独立输出。不可把同号焊盘的连接误作跨接正、负信号。'
+  ],
+  pad: [
+    '1620',
+    '封装焊盘 · 三种布局',
+    '按数据表第 5 页的焊盘视图，端子靠下。三种焊盘从左到右均为 +E、+O、−O、−E。E 表示激励，O 表示输出。类型 2、3、4 改变的是焊盘几何布局。',
+    '焊盘形式的数字并非针脚号。对照型号后缀与封装图确认方向。不能据此指定现场四芯线的颜色。'
+  ],
+  mr: [
+    'MR400',
+    '监护仪适配电缆 · 按针名',
+    'Philips MR400 指定 MS-3106A 14S-6P。A、C 是负、正信号，B、D 是正、负激励，E 是屏蔽。表格只给出功能，不能据此推断空间方位。',
+    '屏蔽端和负激励端各有定义。核对具体监护仪、适配线与连接器图，勿套用其他型号的编号。'
+  ]
+}
+function mountBenchStudy(body, key) {
+  const theory = key === 'principle',
+    wiring = key === 'wiring',
+    meter = key === 'meters'
+  const s = meter ? benchState.test : benchState.core
+  const { measure, labels, pairs } = BridgeCircuit
+  const root = document.createElement('div')
+  root.className = 'benchLab'
+  body.appendChild(root)
+  function options(id, items, caption) {
+    return `<div class="benchButtons" role="group" aria-label="${caption}">${items.map(([value, label]) => `<button data-opt="${id}" data-val="${value}" aria-pressed="${String(s[id]) === String(value)}">${label}</button>`).join('')}</div>`
+  }
+  const ctl = (k, label, min, max, step, unit) =>
+    `<label class="benchSlider"><span>${label}<output data-read="${k}" data-unit="${unit}"></output></span><input type="range" min="${min}" max="${max}" step="${step}" data-change="${k}" value="${s[k]}" aria-label="${label}"></label>`
+  function coreKnobs() {
+    return (
+      ctl('pressure', wiring && s.pulse ? '平均压力' : '压力', -30, 300, 1, 'mmHg') +
+      options(
+        'pressure',
+        [
+          [-30, '−30'],
+          [0, '零压'],
+          [100, '100'],
+          [300, '300']
+        ],
+        '快速设压'
+      ) +
+      ctl('exc', '激励电压', 4, 8, 0.5, 'V') +
+      `<div class="benchRow"><span>Sn · μV/V/mmHg</span>${options(
+        'sensitivity',
+        [
+          [5, '5'],
+          [40, '40']
+        ],
+        '灵敏度'
+      )}</div>` +
+      ctl('drift', 'R1 附加偏差', -2, 2, 0.1, 'Ω')
+    )
+  }
+  function fixtureKnobs() {
+    return [
+      ctl('zin', '输入端示例', 100, 3500, 10, 'Ω'),
+      ctl('zout', '输出端示例', 100, 4000, 50, 'Ω'),
+      ctl('ratio', '共模比值示例', 0.85, 1.15, 0.01, ''),
+      ctl('uv', '零压力输出', -3000, 3000, 30, 'μV') +
+        `<div class="benchRow"><span>Sn · μV/V/mmHg</span>${options(
+          'sensitivity',
+          [
+            [5, '5'],
+            [40, '40']
+          ],
+          '灵敏度'
+        )}</div>`
+    ][s.task]
+  }
+  function probeControls() {
+    const ids = theory
+      ? ['ep', 'en', 'sp', 'sn']
+      : s.task === 2
+        ? ['ep', 'en', 'm']
+        : ['supply', 'ep', 'en', 'sp', 'sn']
+    const names = theory ? ['V2', 'V3', 'Vp', 'Vn'] : s.task === 2 ? ['Vx', 'Vy', 'V2'] : ['V1', 'V2', 'V3']
+    const lead = (id, color) =>
+      `<label class="${id}Tip">${color}笔<select data-end="${id}" aria-label="${color}表笔">${ids.map((k) => `<option value="${k}">${labels[k]}</option>`).join('')}</select></label>`
+    return `<div class="probePad"><div class="probeHeader">${lead('red', '红')}<button data-command="swap" title="交换表笔" aria-label="交换表笔">⇄</button>${lead('black', '黑')}</div>
+   <div class="benchButtons probePresets">${names.map((k) => `<button data-pair="${k}">${probeNames[k]}</button>`).join('')}</div>
+   <div class="probeHint">${options(
+     'tip',
+     [
+       ['red', '红笔'],
+       ['black', '黑笔']
+     ],
+     '待放置的表笔'
+   )}<span>选表笔后点图中圆形测点，自动换笔</span></div></div>`
+  }
+  const titles = {
+    principle: '压力怎样变成毫伏信号？',
+    wiring: '稳压源供桥，示波器读差分',
+    meters: '台架测量 · YY 0781—2025'
+  }
+  function drawLayout() {
+    const tabs = theory
+      ? options(
+          'shape',
+          [
+            [0, '菱形桥'],
+            [1, '两组分压器']
+          ],
+          '电桥画法'
+        )
+      : wiring
+        ? options(
+            'pulse',
+            [
+              [0, '静压'],
+              [1, '脉动']
+            ],
+            '波形'
+          )
+        : `<b>${meterTasks[s.task][1]}</b>`
+    const tasks = meter
+      ? `<div class="taskChips">${options(
+          'task',
+          meterTasks.map(([label], i) => [i, label]),
+          '电气测试项目'
+        )}</div>`
+      : ''
+    const toggles =
+      meter && s.task !== 2
+        ? `<div class="benchButtons switchControls"><button data-contact="s1"></button><button data-contact="s2"></button></div>`
+        : ''
+    const right = wiring
+      ? `<h3>观察四线回路</h3>${options(
+          'fault',
+          [
+            [0, '正常'],
+            [1, '信号反接'],
+            [2, '激励断线'],
+            [3, '信号断线']
+          ],
+          '接线状态'
+        )}`
+      : ''
+    root.innerHTML =
+      tasks +
+      `<div class="benchColumns">
+   <div class="benchCard drawingCard">
+    <div class="benchRow"><h3>${titles[key]}</h3>${tabs}</div>
+    <div class="svgWindow"><div id="studyDrawing"></div></div>
+    <div class="benchRow underDiagram">${toggles}${wiring ? '<button data-command="pinout">看插座方向和焊盘 ↓</button>' : ''}<button class="expandWire" data-command="enlarge" aria-pressed="false">放大图纸</button></div>
+    <div id="diagramFoot"></div>
+   </div>
+   <div class="benchCard benchControl">
+    <div id="probeDisplay" aria-live="polite"></div>
+    ${wiring ? right : probeControls()}
+    ${meter ? `<div id="probeRecord"></div>${fixtureKnobs()}` : coreKnobs()}
+    <div class="benchActions"><button data-command="reset">重置本页</button>
+    ${meter ? '<button class="primary" data-command="capture">记录当前读数</button>' : `<button class="primary" data-study="${theory ? 'wiring' : 'meters'}">${theory ? '看四线接法' : '练习表笔测量'} →</button>`}</div>
+   </div>
+  </div><div id="studyExtra"></div><div class="studySources">${sources()}</div>`
+    refreshBench()
+  }
+  function sources() {
+    if (theory)
+      return [
+        ['app', 5, '图 7'],
+        ['bp', 14, '全桥'],
+        ['mems', 2, '压敏电阻'],
+        ['npc', 3, '补偿网络']
+      ]
+        .map(cite)
+        .join('')
+    if (wiring)
+      return (
+        [
+          ['s', 9, '4.1.2 e)'],
+          ['s', 16, '方法 B'],
+          ['npc', 3, '焊盘'],
+          ['sensor', 5, '1620 三种焊盘'],
+          ['cpj', 16, '适配'],
+          ['m', 37, '导线故障']
+        ]
+          .map(cite)
+          .join('') +
+        linkTo(referenceLinks.amp, 'Digitimer P1–2') +
+        linkTo(referenceLinks.mr, 'Philips PDF P388') +
+        linkTo(referenceLinks.scope, '差分测量说明')
+      )
+    return [
+      ['s', 14, '图 3'],
+      ['s', 17, '5.3.3'],
+      ['s', 10, '阻抗与对称'],
+      ['s', 11, '失调'],
+      ['jig', 1, '工装开关']
+    ]
+      .map(cite)
+      .join('')
+  }
+  function refreshBench() {
+    const j = meter ? BridgeCircuit.fixture(s) : BridgeCircuit.full(s)
+    const holder = el('studyDrawing')
+    holder.innerHTML = theory
+      ? BenchDraw.bridge(s, j)
+      : wiring
+        ? BenchDraw.hookup(s, j)
+        : BenchDraw.fixture(s, j)
+    for (const b of root.querySelectorAll('[data-opt]'))
+      b.setAttribute('aria-pressed', String(s[b.dataset.opt]) === b.dataset.val)
+    for (const t of root.querySelectorAll('[data-read]'))
+      t.textContent = s[t.dataset.read] + ' ' + t.dataset.unit
+    for (const b of root.querySelectorAll('button[data-contact]')) {
+      const k = b.dataset.contact
+      b.textContent = (k === 's1' ? 'S1 旁路' : 'S2 负载') + ' · ' + (s[k] ? '闭合' : '断开')
+      b.setAttribute('aria-pressed', s[k])
+    }
+    for (const t of root.querySelectorAll('[data-end]')) t.value = s[t.dataset.end]
+    for (const t of root.querySelectorAll('[data-pair]')) {
+      const [r, b] = pairs[t.dataset.pair]
+      t.setAttribute('aria-pressed', s.red === r && s.black === b)
+    }
+    const v = wiring
+      ? s.fault >= 2
+        ? null
+        : (s.fault === 1 ? -1 : 1) * j.diff
+      : measure(j.nodes, s.red, s.black)
+    const mv = wiring || [s.red, s.black].every((k) => ['sp', 'sn'].includes(k))
+    const readout =
+      v === null ? '无有效读数' : mv ? signed(v * 1000, meter ? 4 : 3) + ' mV' : signed(v, 6) + ' V'
+    const caption = wiring
+      ? s.pulse
+        ? '平均差分电压'
+        : '静态差分电压'
+      : `红笔 ${labels[s.red]}  −  黑笔 ${labels[s.black]}`
+    el('probeDisplay').innerHTML = `<span>${caption}</span><strong>${readout}</strong>`
+    if (theory) showPrinciple(j)
+    if (wiring) showWiring(j)
+    if (meter) showTest(j)
+  }
+
+  function showPrinciple(j) {
+    const pos = j.nodes.sp,
+      neg = j.nodes.sn
+    const ideal = (s.sensitivity * s.pressure * s.exc) / 1000
+    const match =
+      s.drift === 0 ? '理想全桥的输出与压力成正比。' : 'R1 有额外偏差。把压力设为零，观察电桥失衡造成的零偏。'
+    el('diagramFoot').innerHTML =
+      `<div class="benchStats"><div>左中点 V+<b>${num(pos, 6)} V</b></div><div>右中点 V−<b>${num(neg, 6)} V</b></div><div>共模电压<b>${num(j.cm, 6)} V</b></div></div>
+    <p>${match} 红色 ↑ 表示阻值高于 1 kΩ，蓝色 ↓ 表示低于 1 kΩ。此例把 EXC− 设为计算参考点。</p>`
+    el('studyExtra').innerHTML = `<div class="benchExplain">
+     <section><b>1 · 膜片上的电阻</b><p>压差使膜片弯曲。不同位置和方向的压敏电阻所受应力不同。本例正压下 R1、R4 减小，R2、R3 增大。零压且无附加偏差时四臂相等。</p></section>
+     <section><b>2 · 从两路分压到差分</b><p>V+ = E × R2 / (R1 + R2)<br>V− = E × R4 / (R3 + R4)<br>R1/R2 = R3/R4 时桥平衡。共模取两中点的平均值，差分取 V+ − V−。</p></section>
+     <section><b>3 · 用标称灵敏度复算</b><p>理想差分为 Sn × E × P。<br>${s.sensitivity} × ${s.exc} × (${s.pressure}) = ${num(ideal * 1000, 1)} μV<br>相对理想值的偏移为 ${signed((j.diff * 1e3 - ideal) * 1000, 2)} μV。</p></section>
+   </div><div class="benchNote">电桥用四个标称 1 kΩ 电阻说明传感机制。Sn = 40 是标准算例可选值，型号对比中的三种器件均以 5 为标称或典型值。真实芯片可以带有调零、温度补偿和校准网络。后续阻抗练习独立设置输入、输出阻抗。</div>`
+  }
+  function showWiring(j) {
+    const feedback = [
+      'EXC 两端形成供电回路。差分正输入接 SIG+，负输入接 SIG−，读取两者之差。',
+      '两根信号线接反，波形极性随之反转。先核对传感器到差分输入的正负端。',
+      '稳压源有设定电压，桥上却可能没有有效激励。核对转接板和传感器端 EXC+ 对 EXC− 的实测值。',
+      '一根信号线开路，差分输入可能悬浮。此时的电压不确定，不能假设为零压力。'
+    ]
+    el('diagramFoot').innerHTML = `<p class="wireFeedback">${feedback[s.fault]}</p>
+    <p>转接工装或专用引出线都能把四个端子引到台架，无须破坏护套。颜色仅用于追线。示波器图为直流耦合示意，纵轴自动缩放。${s.pulse ? '波形随模拟压力脉动，数值按平均压力计算。' : '当前输入为恒定压力。'}</p>`
+    const [title, kind, info, note] = terminalExamples[s.connector]
+    el('studyExtra').innerHTML =
+      `<div class="benchNote"><b>仅限脱离患者的模拟台架。</b> 断电核线，确认激励范围和唯一供电源。选用满足共模范围、分辨率和隔离要求的差分探头或隔离差分输入。不得将普通接地夹当作 SIG− 或 EXC−，不得断开示波器保护地。</div>
+  <div class="benchCard connectorExample"><div><h3>从哪一面看接口？</h3>
+   ${options(
+     'connector',
+     Object.entries(terminalExamples).map(([k, v]) => [k, v[0]]),
+     '厂家实例'
+   )}
+    <b>${title} · ${kind}</b><p>${info}</p><p>${note}</p>
+    </div><div>${BenchDraw.connector(s.connector)}</div></div>
+   <p><b>整机报警要另做验证。</b> YY 9706.234 中 208.6.6.2.102 涉及引起异常状态的导线断路、短路和拔下插头，核对中优先级技术报警及合计延迟不超过 10 s。条文不要求检测两信号输出端之间的短路。上图只模拟桥路，不模拟报警判定。</p>
+   <p><b>波形与读数的用途不同。</b> 0781 的 5.3.2.4 方法 B 用示波器观察阶跃，采用规定的直流 8.0 ± 0.5 V 或厂家推荐激励。5.3.3 阻抗、对称与失调按各自的直流 6 V 条件测量。上图自由调压用于理解接线，不能代替条款设置。</p>`
+  }
+  function showTest(j) {
+    const task = s.task
+    const wanted = [['V1', 'V2'], ['Vo', 'Vc'], ['Vx', 'Vy'], ['V3']][task]
+    const complete = wanted.every((k) => Object.hasOwn(s.readings, k))
+    el('diagramFoot').innerHTML =
+      `<b>${meterTasks[task][0]} · ${meterTasks[task][1]}</b><p>${meterTasks[task][2]}</p>
+    ${task === 2 ? '' : `<p>切换 S1 时，模拟电源自动重调，使 V2 保持 6 V。S1 只旁路输入电阻，S2 只接入信号负载。</p>`}`
+    const captured = wanted
+      .map((k) => {
+        const mv = task === 1 || task === 3
+        const units = mv ? 'mV' : 'V'
+        const val = s.readings[k]
+        return `<div>${k}<b>${val === undefined ? '待记录' : num(val * (mv ? 1000 : 1), mv ? 4 : 3) + ' ' + units}</b></div>`
+      })
+      .join('')
+    el('probeRecord').innerHTML =
+      `<div class="benchStats">${captured}</div><div class="stepStatus" role="status">${s.feedback || '选好测点，点“记录当前读数”。'}</div>`
+    const formulas = [
+      'Zin = 1 000 × V2 / (V1 − V2)',
+      'Zout = 1 000 × (Vo / Vc − 1)',
+      'Vx / Vy，且 Vx + Vy = 6 V',
+      'Un = V3 (μV) / (Sn × Vexc)'
+    ]
+    const conclusions = [
+      '4.2.3.1 要求大于 200 Ω。等于 200 Ω 时不满足此严格界限。',
+      '4.2.3.2 要求小于 3 000 Ω。Vo 与 Vc 要在同一压力和激励条件下读取。',
+      '4.2.3.3 规定共模对称性在 ±5% 内，非电阻型可不要求。5.3.3.3 的比值宜为 1.00 ± 0.05。',
+      '用零点的电压换算等效压力，再核实能否调整到 ±75 mmHg 范围内。单一示值不足以证明整个调整能力。'
+    ]
+    const captions = [
+      'V1 是电源输出。V2 是实际加在桥上的电压。二者相减得到串联电阻压降。',
+      'V3 跨 SIG+ 与 SIG−。S2 断开时为 Vo，闭合时为 Vc。1 kΩ 负载与电压表并联。',
+      '红笔接 M、黑笔接 EXC− 得 Vx。红笔移到 EXC+、黑笔移到 M 得 Vy。不得短接两根激励线。',
+      '表中 0.300 mV 等于 300 μV。准确性记录的 V₁ 至 V₁₅ 则按次序标识不同压力下的输出，不是 15 个电压表。'
+    ]
+    const answer = complete ? formatCapture(s) : '等待本组读数'
+    el('studyExtra').innerHTML = `<div class="benchExplain">
+    <section><b>表笔怎么放</b><p>${captions[task]}</p></section>
+    <section><b>代入已记录的数值</b><p>${formulas[task]}</p><strong class="resultText" id="captureResult">${answer}</strong></section>
+    <section><b>怎样复核</b><p>${conclusions[task]}</p></section>
+   </div><div class="benchNote">图 3 仅绘出 S1、S2。工装上的信号并接开关要查工装说明，不能依编号代入其他试验。这里按端口等效电路模拟，读数独立于“电桥原理”页。</div>`
+  }
+  function capture() {
+    const out = BridgeCircuit.fixture(s)
+    const group = [['V1', 'V2'], ['V3'], ['Vx', 'Vy'], ['V3']][s.task]
+    const name = group.find((k) => pairs[k][0] === s.red && pairs[k][1] === s.black)
+    const reverse = group.find((k) => pairs[k][1] === s.red && pairs[k][0] === s.black)
+    if (!name)
+      s.feedback = reverse ? '表笔极性相反，交换红、黑表笔再记录。' : '当前跨接的不是本项所需的两个测点。'
+    else if (s.task === 0 && (s.s1 || s.s2)) s.feedback = '先断开 S1 和 S2。旁路后无法利用串阻压降。'
+    else if (s.task === 1 && !s.s1) s.feedback = '测输出阻抗时请先闭合 S1。'
+    else if (s.task === 1 && s.s2 && !Object.hasOwn(s.readings, 'Vo'))
+      s.feedback = '先断开 S2，记录同一压力下的 Vo。'
+    else if (s.task === 3 && (!s.s1 || s.s2)) s.feedback = '零点输出要在 S1 闭合、S2 断开时读取。'
+    else {
+      const k = s.task === 1 ? (s.s2 ? 'Vc' : 'Vo') : name
+      s.readings[k] = measure(out.nodes, s.red, s.black)
+      s.feedback =
+        Object.keys(s.readings).length === (s.task === 3 ? 1 : 2)
+          ? '已算出 ' + formatCapture(s)
+          : '已记录 ' + k + '。' + (s.task === 1 ? '合上 S2，再读 V3。' : '再测另一组电压。')
+    }
+  }
+  function clearReadings() {
+    s.readings = {}
+    s.feedback = ''
+  }
+  function opt(k, v) {
+    if (k === 'task') {
+      Object.assign(s, BridgeCircuit.preset(v), { tip: 'red' })
+      clearReadings()
+    } else s[k] = v
+    if (meter && k === 'sensitivity') clearReadings()
+    if (['task', 'pulse'].includes(k)) drawLayout()
+    else {
+      const slider = root.querySelector(`[data-change="${k}"]`)
+      if (slider) slider.value = v
+      refreshBench()
+      if (k === 'connector')
+        root.querySelector(`[data-opt="connector"][data-val="${v}"]`)?.focus({ preventScroll: true })
+    }
+  }
+  root.oninput = (e) => {
+    const { change, end } = e.target.dataset
+    if (change) {
+      s[change] = Number(e.target.value)
+      if (meter) clearReadings()
+    }
+    if (end) {
+      s[end] = e.target.value
+      s.feedback = ''
+    }
+    refreshBench()
+  }
+  root.onclick = (e) => {
+    const node = e.target.closest('button,[data-terminal],[data-contact]')
+    if (!node) return
+    const { opt: k, val, pair, command, terminal, contact, study } = node.dataset
+    if (study) return
+    if (k) return opt(k, ['tip', 'connector'].includes(k) ? val : Number(val))
+    if (command === 'pinout') {
+      root.querySelector('.connectorExample').scrollIntoView({ block: 'center' })
+      return
+    }
+    if (command === 'enlarge') {
+      const expanded = root.querySelector('.svgWindow').classList.toggle('enlarged')
+      node.setAttribute('aria-pressed', expanded)
+      node.textContent = expanded ? '适应宽度' : '放大图纸'
+      return
+    }
+    if (pair) {
+      ;[s.red, s.black] = pairs[pair]
+      s.feedback = ''
+    }
+    if (terminal) {
+      s[s.tip] = terminal
+      s.tip = s.tip === 'red' ? 'black' : 'red'
+      s.feedback = ''
+    }
+    if (command === 'swap') {
+      ;[s.red, s.black] = [s.black, s.red]
+      s.feedback = ''
+    }
+    if (contact) {
+      s[contact] = !s[contact]
+      s.feedback = ''
+    }
+    if (command === 'capture') capture()
+    if (command === 'reset') {
+      if (meter) {
+        Object.assign(s, BridgeCircuit.preset(s.task), {
+          zin: 2000,
+          zout: 300,
+          ratio: 1.02,
+          uv: 300,
+          sensitivity: 5,
+          tip: 'red'
+        })
+        clearReadings()
+      } else
+        Object.assign(s, {
+          pressure: 100,
+          exc: 6,
+          sensitivity: 5,
+          drift: 0,
+          shape: 0,
+          red: 'sp',
+          black: 'sn',
+          fault: 0,
+          pulse: 1,
+          connector: 'amp',
+          tip: 'red'
+        })
+      drawLayout()
+      return
+    }
+    refreshBench()
+  }
+  drawLayout()
+}
+function formatCapture({ task, readings: r, sensitivity }) {
+  if (task === 0) return num((1000 * r.V2) / (r.V1 - r.V2), 0) + ' Ω'
+  if (task === 1) return num(1000 * (r.Vo / r.Vc - 1), 0) + ' Ω'
+  if (task === 2) return num(r.Vx / r.Vy, 3)
+  return signed((r.V3 * 1e6) / (sensitivity * 6), 2) + ' mmHg'
+}
+
+</script>
+<script>
+/* Teaching topics, not a count of normative test requirements.
+ * Optional sheet numbers enumerate the twelve dedicated measurement sheets
+ * in the historical training crosswalk. Related thermal topics share a sheet.
+ * Pages are physical PDF pages, not printed page numbers. */
+const surveyItems = (() => {
+  const data = []
+  const add = (
+    key,
+    group,
+    title,
+    old,
+    now,
+    method,
+    lab,
+    pages,
+    measure,
+    fields,
+    review,
+    sheet = 0,
+    tool = ''
+  ) => {
+    const [before, requirement, procedure] = pages
+    data.push({
+      key,
+      group,
+      title,
+      old,
+      now,
+      method,
+      lab,
+      before,
+      requirement,
+      procedure,
+      measure,
+      fields,
+      review,
+      sheet,
+      tool
+    })
+  }
+  add(
+    'label',
+    '标记与说明书',
+    '设备及包装标记',
+    '4.1.1',
+    '4.1.1',
+    '5.2.1',
+    'chain',
+    [6, 9, 13],
+    '对照样品、外包装与随附材料，检查标记位置、清晰度和可追溯性。',
+    '型号及版本|制造商|序列号或批号|可复用部件标识|无菌、期限和一次性符号|证据位置',
+    '按产品组成逐件核对。记录不适用的理由。2025 版单列了无菌包装及一次性使用的符号要求。'
+  )
+  add(
+    'manual',
+    '标记与说明书',
+    '说明书与配线资料',
+    '4.1.2',
+    '4.1.2',
+    '5.2.2',
+    'chain',
+    [6, 9, 13],
+    '核对允许的激励、输入与输出阻抗、标称灵敏度、配套电缆、监护仪及接线图。再看附件、液路连接、清洁灭菌、警示、维护和服务资料。',
+    '文件版本与页码|允许的激励|输入与输出规格|Sn|适配线和配线表|附件与使用限制|声明值的试验依据',
+    '把结构型号、插座观察面与触点功能绑在同一条记录里。说明书中的冲击、漂移和感光声明分别看下面五张卡。',
+    0,
+    'wiring'
+  )
+  add(
+    'shock',
+    '标记与说明书',
+    '各轴的半正弦冲击',
+    '4.1.2 n)',
+    '4.1.2 l)',
+    '5.2.2',
+    'thermal',
+    [10, 9, 13],
+    '按声明核对不同轴向的冲击条件，比较受试前后状态。三轴冲击与三种静态安装姿态分别记录。',
+    '受试组件|横、纵、竖轴|标称加速度与单位|实际冲击记录|失调复测|准确性复测|安全复测',
+    '冲击后须有复测依据。遇到旧表只写高度的情况，保留换算依据和实际波形，不能直接把高度当作加速度。',
+    1
+  )
+  add(
+    'drift',
+    '标记与说明书',
+    '4 h 零点漂移',
+    '4.1.2 o)',
+    '4.1.2 m)',
+    '5.2.2 图 2',
+    'thermal',
+    [10, 9, 13],
+    '在规定温度下平衡、预热，零压力记录初始 Z1 和 4 h 输出趋势。找到相对初始值最远的读数。',
+    '预热时间|实测温度|Sn 与 Vexc|Z1|分时零点输出|极值及出现时刻|最大偏离量 mmHg',
+    '每个时刻都与 Z1 相减，比较绝对偏差。电压以 μV 计时除以 Sn × Vexc 得 mmHg。只比首尾会漏掉中途峰值。',
+    2
+  )
+  add(
+    'thermalZero',
+    '标记与说明书',
+    '温度引起的零点变化',
+    '4.1.2 p)',
+    '4.1.2 n)',
+    '5.2.2 图 2',
+    'thermal',
+    [11, 9, 14],
+    '把 4 h 结束的 25 ℃ 零点记为 Z2，再记录 15、25、40、25 ℃ 的 Z3 至 Z6。',
+    '温度及稳定时间|Z2 至 Z6|每点相对 Z2 的差值|最不利温点|等效压力误差',
+    '用 Z2 统一作参照，保留偏差方向。比对两个返回 25 ℃ 的读数，观察零点能否恢复。',
+    2
+  )
+  add(
+    'thermalSpan',
+    '标记与说明书',
+    '温度引起的灵敏度变化',
+    '4.1.2 q)',
+    '4.1.2 o)',
+    '5.2.2 图 2',
+    'thermal',
+    [11, 10, 14],
+    '分别在 25、15、40 ℃ 观察从零压到 100 mmHg 的输出增量，记为 S1、S2、S3。',
+    '各温度零压输出|100 mmHg 输出|跨度 S1 至 S3|低温相对变化 %|高温相对变化 %|较大偏差',
+    '用各温度的跨度消去本点零偏，分别算 (S2−S1)/S1 和 (S3−S1)/S1。这里的 S 是读数编号，与工装开关无关。',
+    2
+  )
+  add(
+    'light',
+    '标记与说明书',
+    '感光灵敏度',
+    '4.1.2 r)',
+    '4.1.2 p)',
+    '5.2.2',
+    'thermal',
+    [11, 10, 14],
+    '零压力下对照遮光基线和照光后的最大读数变化。记录旋转方向、激励与对应照度。',
+    '光源色温|声明照度与方法照度|实测照度|激励范围|暗态基线|最不利方向|最大变化 mmHg',
+    '2025 版 4.1.2 p) 写 3 000 lx，5.2.2 写 914 lx。保留两处依据、所用条件和确认结论，不能无说明地合并。',
+    3
+  )
+  add(
+    'storage',
+    '环境与机械',
+    '工作、储存和恢复',
+    '4.2.1',
+    '4.2.1',
+    '5.3.1',
+    'thermal',
+    [11, 10, 14],
+    '区分工作环境内的性能验证与储藏后的恢复验证。传感器和电缆的受试范围要明确。',
+    '组件|实测温湿度与气压|低温储藏时长|室温恢复时长|高温储藏时长|最终恢复状态|性能复查',
+    '核对 −25 ℃、室温、70 ℃ 三段分别 24 h 及最后回到室温的记录。工作点 15 ℃、Ts 和 40 ℃ 单列。',
+    4
+  )
+  add(
+    'pressure',
+    '环境与机械',
+    '量程和正负过压',
+    '4.2.2.1',
+    '4.2.2.1',
+    '5.3.2.1',
+    'thermal',
+    [11, 10, 15],
+    '在准确性试验覆盖工作范围。另核对正、负过压的实际峰值和保持时间，查受试件是否损坏。',
+    '声明上下限|实测正、负峰值|各自保持时间|外观状态|失调、准确性、安全的复测记录',
+    '新版允许声明更宽量程。规定的过压考核为 +4 000 和 −400 mmHg，各 1 s。过压考核值不能当作连续测量范围。',
+    5,
+    'specs'
+  )
+  add(
+    'mount',
+    '环境与机械',
+    '三种安装方向',
+    '4.2.2.2',
+    '4.2.2.2',
+    '5.3.2.2',
+    'thermal',
+    [11, 10, 15],
+    '按图示或夹具定义把压敏隔膜朝上、朝下、竖直安装。每种位置保持参考液面一致。',
+    '夹具与姿态|参考高度|每个方向的灵敏度|零压力输出及失调|各方向准确性序列',
+    '比较三个姿态各自的结果，同时排查液柱高度差。不要只存一个最大值而丢掉对应方向。'
+  )
+  add(
+    'fitting',
+    '环境与机械',
+    '配件与液路接头',
+    '4.2.2.3',
+    '4.2.2.3',
+    '5.3.2.3',
+    'chain',
+    [12, 10, 15],
+    '核对制造商推荐的一体式或分体式配件组合，查液路接头的配合要求和证据。',
+    '接头型式|隔膜或压力罩型号|转接器|配管组合|适用依据|验证记录位置',
+    '2025 版指向 ISO 80369-7:2021。核查配件是否在验证组合中，不能凭外观或可插合就判断相容。',
+    0,
+    'specs'
+  )
+  add(
+    'step',
+    '环境与机械',
+    '传感器频率响应',
+    '4.2.2.4',
+    '4.2.2.4',
+    '5.3.2.4 A / B',
+    'step',
+    [12, 10, 15],
+    '记录阶跃波形及取点。方法 A 用压力发生器，方法 B 采用快速释压。示波器差分输入取代图 3 信号端的万用表。',
+    '方法与配件|实际激励|幅度档、时基、探头比例|A 的 Mp、Mf 或 B 的 A1、A2|同相间隔 tp|D、Fn、F15',
+    '保留原波形及取点方向，计算阻尼、固有频率和 15% 通频带。核对 F15 ≥ 200 Hz。方法 B 另见 PDF 第 16 页，整机频响有独立要求。',
+    6,
+    'wiring'
+  )
+  add(
+    'excitation',
+    '电气性能',
+    '交流激励能力',
+    '4.2.3.1',
+    '',
+    '前言',
+    'bridge',
+    [12, 5, 5],
+    '回看旧版所用激励频率、电压范围和说明书适用性，追溯对应的阻抗及准确性记录。',
+    '激励方式|频率范围|电压定义及单位|关联的电气项目|适用理由',
+    '新版删除旧版交流激励要求。厂家仍可能声明交流参数。实际激励按各个新版试验及制造商的适用规定核对。',
+    0,
+    'specs'
+  )
+  add(
+    'phase',
+    '电气性能',
+    '相位偏移',
+    '4.2.3.2',
+    '',
+    '前言',
+    'bridge',
+    [13, 5, 5],
+    '追溯旧表是否适用交流激励。适用时核对激励与输出之间的相位差和测量链自身的偏差。',
+    '适用性与说明书依据|频率 Hz|激励有效值|共模确认|相位偏差 °|最不利频点',
+    '新版删除此要求。旧表如只记录了说明书或不适用依据，不能据此推定测过相移。相位偏移也不同于液路阶跃响应。',
+    7
+  )
+  add(
+    'zin',
+    '电气性能',
+    '激励阻抗 Zin',
+    '4.2.3.3',
+    '4.2.3.1',
+    '5.3.3.1',
+    'bridge',
+    [13, 10, 17],
+    '查 S1、S2 都断开时的输入分压。V2 是桥上实际直流电压，调至 6 V 后读取 V1。',
+    '激励方式|S1、S2|V2 和 V1（V）|串阻压降|Zin（Ω）|旧版频点与最小值',
+    'Zin = 1 000 × V2 / (V1 − V2)，要求大于 200 Ω。旧版的多频点取最小值与现版的直流方法分开记录。',
+    8,
+    'meters:0'
+  )
+  add(
+    'zout',
+    '电气性能',
+    '信号输出阻抗 Zout',
+    '4.2.3.4',
+    '4.2.3.2',
+    '5.3.3.2',
+    'bridge',
+    [14, 10, 17],
+    '以 6 V 直流激励和约 100 mmHg 压力保持 S1 闭合。比较 S2 开、闭时的同一对差分输出。',
+    '激励电压|实际压力|S2 断开 Vo（mV）|S2 闭合 Vc（mV）|Zout（Ω）|旧版频点与最大值',
+    'Zout = 1 000 × (Vo / Vc − 1)，要求小于 3 000 Ω。两路读数均取自 V3。Vc 为零时先核对接线和输入。',
+    9,
+    'meters:1'
+  )
+  add(
+    'symmetry',
+    '电气性能',
+    '电桥对称性',
+    '4.2.3.5',
+    '4.2.3.3',
+    '5.3.3.3',
+    'bridge',
+    [14, 10, 17],
+    '仅在本项把两信号端连成 M。测 M 相对 EXC− 的 Vx 以及 EXC+ 相对 M 的 Vy。',
+    '桥型与适用性|实际激励|Vx、Vy（V）|Vx + Vy|Vx / Vy|相对 1 的偏差 %',
+    '两段电压之和应与实际激励一致。共模对称性要求与方法的推荐比值分开核对，不能用正常工作时 V3 的大小代替。',
+    10,
+    'meters:2'
+  )
+  add(
+    'sensitivity',
+    '电气性能',
+    '标称灵敏度 Sn',
+    '4.2.3.6',
+    '4.2.3.4',
+    '5.3.3.4',
+    'offset',
+    [14, 11, 17],
+    '从说明书查标称值和单位，按实际激励换算每 mmHg 的理想差分输出。可与两点观察的斜率对照。',
+    '说明书版本|Sn（μV/V/mmHg）|允许偏差|Vexc|零压与 100 mmHg 的差分输出|观察斜率',
+    '标称 Sn 用于计算理想输出。两点斜率可解释偏差来源，但不能用拟合出的值把真实的灵敏度误差消掉。',
+    0,
+    'principle'
+  )
+  add(
+    'offset',
+    '电气性能',
+    '失调与安装位置',
+    '4.2.3.7',
+    '4.2.3.5',
+    '5.3.3.5',
+    'offset',
+    [14, 11, 17],
+    '直流 6 V、零压力，S1 闭合且 S2 断开。各安装姿态分别读 V3，保留原始极性。',
+    '姿态|V3 原始值及单位|Sn|Vexc|Un（mmHg）|最大绝对失调及方向|调整范围',
+    'Un = V3 / (Sn × Vexc)，先将 mV 换成 μV。核对传感器 ±75 mmHg 调整范围，另看冲击条款和监护仪建议。',
+    11,
+    'meters:3'
+  )
+  add(
+    'accuracy',
+    '电气性能',
+    '准确性与迟滞',
+    '4.2.3.8',
+    '4.2.3.6',
+    '5.3.3.6',
+    'accuracy',
+    [15, 11, 18],
+    '每种姿态按 15 点次序升降压力，保存实际参考压力和微伏输出。对照相同压力上行与回程的差别。',
+    '姿态和量程|激励及依据|Sn|序号与升降方向|实际 px|V1 至 V15|逐点 Ex|限值与最不利点',
+    '首点作本序列零位。按实测压力与标称灵敏度逐点复算。条文起始的 6 V 和后文 4 V 或 8 V 均需核实。逐点编号与图 3 的电压表编号分开。',
+    12
+  )
+
+  add(
+    'isolation',
+    '安全与组合',
+    '液体隔离',
+    '4.2.4.1',
+    '4.2.4.1',
+    '5.3.4.1',
+    'safety',
+    [15, 11, 18],
+    '辨别液路、外壳、连接器和随系统提供的放大器之间的隔离边界。核对传压隔膜型式和该项适用性。',
+    '液柱侧边界|隔离部件|放大器及连接器|应用部分|适用性说明|关联漏电流证据',
+    '记录厂家提供的完整组合及验证位置。凝胶具有绝缘作用并不直接证明成套产品满足液体隔离要求。'
+  )
+  add(
+    'leak',
+    '安全与组合',
+    '漏电流',
+    '4.2.4.2',
+    '4.2.4.2',
+    '5.3.4.2',
+    'safety',
+    [15, 12, 18],
+    '按批准的安全试验记录比对液柱、外壳和电气端子。确认测量情形、组合边界与限值来源。',
+    '测量边界|应用部分分类|额定及试验条件|仪器与校准|患者漏电流及单位|限值依据|前后对照',
+    '按适用 GB 9706.1 和专标复核。厂家风险电流或其他电压条件下的数据不能直接替代本项。此处仅练习证据判断。'
+  )
+  add(
+    'defib',
+    '安全与组合',
+    '传感器防除颤',
+    '4.2.4.3',
+    '4.2.4.3',
+    '5.3.4.3',
+    'safety',
+    [15, 12, 19],
+    '先确认传感器组件警示标贴及适用条件。核对批准程序中的每次试验记录和试后功能验证。',
+    '标贴及适用性|组合和试验条件|次数与时间记录|异常现象|试后失调|准确性|漏电流',
+    '把传感器、电缆和监护设备的证据分开。传感器的标贴条款不能自动免除电缆或整机的验证。'
+  )
+  add(
+    'cable',
+    '安全与组合',
+    '电缆与参考通气',
+    '4.3',
+    '4.3',
+    '5.4',
+    'safety',
+    [15, 12, 19],
+    '检查厂家公布的长度和大气参考路径。另行核对电缆外被耐受与后续漏电流记录。',
+    '电缆型号与长度|参考通气路径|外被检查|耐受试验证据|击穿迹象|试后漏电流',
+    '图 3 低压四线转接与电缆外被考核是两个场景。外被金属箔试验与剥开护套无关。严禁把低压教学接线用于高能试验。',
+    0,
+    'wiring'
+  )
+  add(
+    'emc',
+    '安全与组合',
+    '电磁兼容性 EMC',
+    '',
+    '4.4',
+    '5.5',
+    'emc',
+    [0, 12, 19],
+    '按 YY 9706.102 核对传感器与有创血压监护设备的配套组合、运行状态和观察项目。',
+    '监护仪与通道|传感器及线缆|压力源与参考值|性能判据|施扰期间与试后表现|恢复与异常证据',
+    '这是 2025 版新增的传感器项目。把组合状态、变更和性能判据与报告对应。单体电阻桥直流读数不能说明系统电磁兼容性能。'
+  )
+  return data
+})()
+
+</script>
+<script>
+/* The checklist stores only topic ids. No measurements or project identifiers. */
+const surveyStorage = 'ibp-atlas-read-topics-v1'
+function loadSurvey() {
+  try {
+    const keys = JSON.parse(localStorage.getItem(surveyStorage) || '[]')
+    return new Set(surveyItems.filter((i) => keys.includes(i.key)).map((i) => i.key))
+  } catch {
+    return new Set()
+  }
+}
+const surveyed = loadSurvey()
+const surveyName = (item) =>
+  !item.old ? '新版新增' : !item.now ? '旧版回看' : item.sheet ? '专项记录' : '总览项目'
+function exportSurvey() {
+  const rows = surveyItems.map((v, i) => [
+    i + 1,
+    v.group,
+    v.title,
+    surveyName(v),
+    v.old || '无',
+    v.now || '已删除原要求',
+    v.method,
+    v.measure,
+    v.fields.split('|').join('、'),
+    v.review,
+    lessons.find((l) => l.id === v.lab).title,
+    v.before || '无',
+    v.requirement,
+    v.procedure,
+    surveyed.has(v.key) ? '已读' : '待读'
+  ])
+  csvFile('IBP-0781-教学项目与记录字段', [
+    [
+      '序号',
+      '类别',
+      '学习主题',
+      '来源',
+      '2010 版条号',
+      '2025 版条号',
+      '方法或依据',
+      '观察内容',
+      '记录字段（教学用）',
+      '复核要点',
+      '关联课程',
+      '旧版 PDF 页',
+      '新版要求或前言 PDF 页',
+      '新版方法或前言 PDF 页',
+      '学习状态'
+    ],
+    ...rows
+  ])
+}
+function mountSurvey(host, focus) {
+  let selected =
+    surveyItems.find((v) => v.key === (focus || benchState.lastTopic)) ||
+    surveyItems.find((v) => v.lab === lesson.id) ||
+    surveyItems[0]
+  const categories = [...new Set(surveyItems.map((v) => v.group))]
+  let visible = []
+  const counts = {
+    all: surveyItems.length,
+    current: surveyItems.filter((v) => v.now).length,
+    old: surveyItems.filter((v) => !v.now).length
+  }
+  const root = document.createElement('div')
+  root.className = 'survey'
+  host.appendChild(root)
+  root.innerHTML = `<div class="surveyIntro"><div><h3>每一项要测什么？</h3><p>按历史记录的 19 个总览项目展开，另列 5 个说明书实测专题和新版 EMC。共 ${counts.all} 张教学卡，含 ${counts.old} 张旧版回看。</p></div>
+   <button id="surveyExport">导出字段清单 ↓</button></div>
+  <div class="surveyFilter"><input id="surveyQuery" aria-label="检索记录项目" type="search" placeholder="查项目、条号或测点，如 Vx">
+   <select id="surveyFilter" aria-label="版本和学习状态">
+    <option value="all">全部 ${counts.all} 项</option><option value="current">2025 相关 ${counts.current} 项</option><option value="old">旧版回看 ${counts.old} 项</option>
+    <option value="sheets">有专项记录</option><option value="unread">仅看未读</option>
+    ${categories.map((g, i) => `<option value="${i}">${g}</option>`).join('')}
+   </select><span id="surveyCount"></span></div>
+  <div class="surveyGrid"><div role="navigation" id="surveyList" aria-label="记录项目"></div>
+  <select aria-label="选择项目" id="surveyMobile"></select><section id="surveyDetail" class="benchCard"></section></div>
+  <details class="surveyContext"><summary>清单怎样分组？还有哪些信息每次都要记？</summary>
+   <p>历史记录有基本信息、总览、12 张专项表和仪器登记，共 15 张表。三类漂移和温度变化合用一张表。安装与灵敏度等项目可与其他专项表共用读数。卡片按讲解内容拆分，数量不代表法定检验项数。</p>
+   <p>每组记录另附样品和配件标识、依据及版本、日期、环境、仪器和校准有效性、预热、实际接线、原始数据与单位、证据位置和结论依据。适用性、资料核查与实测应分别注明。这里只练习记录方法，已读标记与检验结论无关。</p>
+   <p>YY 0781—2010 前言说明修改采用 ANSI/AAMI BP22:1994。ANSI 提供 R2016 目录，范围含血压传感器及电缆。这里没有引用 BP22 付费全文，也不假定其与 2025 版条文完全对应。</p>
+   <div class="studySources">${cite(['old', 3, '前言'])}${cite(['s', 5, '主要变化'])}${cite(['s', 12, '一般条件'])}${linkTo(referenceLinks.bp22, 'ANSI / AAMI BP22 目录')}</div>
+  </details>`
+  const list = el('surveyList'),
+    detail = el('surveyDetail'),
+    mobile = el('surveyMobile')
+  const index = (v) => pad2(surveyItems.indexOf(v) + 1)
+  function showCard(keepFocus = false) {
+    const v = selected
+    const count = el('surveyCount')
+    count.textContent = '匹配 ' + visible.length + ' 项 · 已读 ' + surveyed.size + ' / ' + counts.all
+    const nav = visible
+      .map(
+        (x) =>
+          `<button data-topic="${x.key}" aria-current="${x === v ? 'true' : 'false'}"><small>${index(x)}</small>${x.title}${surveyed.has(x.key) ? '<i>✓</i>' : ''}</button>`
+      )
+      .join('')
+    list.innerHTML = nav
+    mobile.innerHTML = visible
+      .map(
+        (x) =>
+          `<option value="${x.key}" ${x === v ? 'selected' : ''}>${index(x)}　${x.title}${surveyed.has(x.key) ? ' ✓' : ''}</option>`
+      )
+      .join('')
+    mobile.disabled = !v
+    if (!v) {
+      detail.innerHTML =
+        '<h3>没有匹配的项目</h3><p>试试其他关键词，或切回全部项目。</p><button data-survey="clear">查看全部</button>'
+      return
+    }
+    benchState.lastTopic = v.key
+    const navItem = list.querySelector('[aria-current="true"]')
+    if (
+      navItem.offsetTop < list.scrollTop ||
+      navItem.offsetTop + navItem.offsetHeight > list.scrollTop + list.clientHeight
+    )
+      list.scrollTop = Math.max(0, navItem.offsetTop - list.clientHeight * 0.4)
+    if (keepFocus) navItem.focus({ preventScroll: true })
+    const n = visible.indexOf(v)
+    const related = lessons.find((l) => l.id === v.lab)
+    const refs = []
+    if (v.before) refs.push(['old', v.before, '旧版依据'])
+    if (v.now) refs.push(['s', v.requirement, '要求'])
+    refs.push(['s', v.procedure, v.now ? '试验方法' : '主要变化'])
+    if (v.key === 'step') refs.push(['s', 16, '方法 B'])
+    if (['zin', 'zout', 'symmetry', 'offset', 'accuracy', 'step'].includes(v.key))
+      refs.push(['s', 14, '图 3'])
+    if (v.key === 'manual') refs.push(['s', 10, '声明续页'])
+    if (['leak', 'isolation'].includes(v.key)) refs.push(['s', 19, '图 6'])
+    const target = v.tool.split(':')[0]
+    const checked = surveyed.has(v.key)
+    detail.innerHTML = `<div class="surveyHeading"><span>${index(v)} / ${counts.all}　${v.group}</span><span class="formKind">${surveyName(v)}${v.sheet ? ' ' + pad2(v.sheet) : ''}</span></div>
+    <h3>${v.title}</h3>
+    <div class="clauseMap"><div>2010 版<b>${v.old || '无此独立项目'}</b></div><div>2025 版<b>${v.now || '删除原要求'}</b></div><div>新版依据<b>${v.method}</b></div></div>
+    <h4>观察或核对什么</h4><p>${v.measure}</p><h4>记录字段</h4>
+    <ul class="fieldTags">${v.fields
+      .split('|')
+      .map((f) => `<li>${f}</li>`)
+      .join('')}</ul>
+    <h4>如何复核</h4><p>${v.review}</p>
+    <div class="studySources">${refs.map(cite).join('')}</div>
+    <div class="surveyJumps">${target ? `<button class="primary" data-survey="exercise">${studySections[target]} →</button>` : ''}
+    ${navButton(v.lab, related.title)}</div>
+    <div class="surveyMove"><button data-survey="prev" ${n === 0 ? 'disabled' : ''}>← 上一项</button>
+    <button data-survey="read" aria-pressed="${checked}">${checked ? '✓ 已读' : '标为已读'}</button>
+    <button data-survey="next" ${n === visible.length - 1 ? 'disabled' : ''}>下一项 →</button></div>`
+  }
+  function applyFilter() {
+    const words = el('surveyQuery').value.split(/\s+/).filter(Boolean).map(normalized)
+    const f = el('surveyFilter').value
+    visible = surveyItems.filter((v) => {
+      if (
+        (f === 'current' && !v.now) ||
+        (f === 'old' && v.now) ||
+        (f === 'unread' && surveyed.has(v.key)) ||
+        (f === 'sheets' && !v.sheet)
+      )
+        return false
+      if (categories[f] && categories[f] !== v.group) return false
+      const haystack = normalized(
+        [v.title, v.group, v.old, v.now, v.method, v.measure, v.fields, v.review].join(' ')
+      )
+      return words.every((w) => haystack.includes(w))
+    })
+    if (!visible.includes(selected)) selected = visible[0]
+    showCard()
+  }
+  el('surveyQuery').oninput = applyFilter
+  el('surveyFilter').onchange = applyFilter
+  el('surveyExport').onclick = exportSurvey
+  mobile.onchange = () => {
+    selected = visible.find((i) => i.key === mobile.value)
+    showCard()
+  }
+  root.onclick = (e) => {
+    const b = e.target.closest('button')
+    if (!b) return
+    const { survey: act, topic } = b.dataset
+    if (!act && !topic) return
+    if (act === 'clear') {
+      el('surveyQuery').value = ''
+      el('surveyFilter').value = 'all'
+      applyFilter()
+      return
+    }
+    if (topic) selected = visible.find((t) => t.key === topic)
+    if (act === 'prev') selected = visible[visible.indexOf(selected) - 1]
+    if (act === 'next') selected = visible[visible.indexOf(selected) + 1]
+    if (act === 'read') {
+      if (surveyed.has(selected.key)) surveyed.delete(selected.key)
+      else surveyed.add(selected.key)
+      try {
+        localStorage.setItem(surveyStorage, JSON.stringify([...surveyed]))
+      } catch {}
+      if (el('surveyFilter').value === 'unread') {
+        applyFilter()
+        return
+      }
+    }
+    if (act === 'exercise') {
+      const [tab, task] = selected.tool.split(':')
+      if (tab === 'meters')
+        Object.assign(benchState.test, BridgeCircuit.preset(Number(task)), {
+          tip: 'red',
+          readings: {},
+          feedback: ''
+        })
+      studyDialog(tab)
+      return
+    }
+    showCard(!!topic)
+    if (act === 'next' || act === 'prev') el('dialogBody').scrollTop = 0
+    if (act === 'read') detail.querySelector('[data-survey="read"]').focus({ preventScroll: true })
+  }
+  applyFilter()
+}
+
+</script>
+<script>
+const partNames = {
+  source: '压力源',
+  valve: '三通',
+  channel: '液路',
+  gel: '凝胶',
+  die: '硅膜片',
+  vent: '参考气口',
+  cable: '电缆',
+  jig: '电桥工装'
+}
+const studySections = {
+  specs: '型号对比',
+  principle: '电桥原理',
+  wiring: '四线接法',
+  meters: '表笔测点',
+  survey: '记录清单'
+}
+const studyTabs = Object.keys(studySections)
+const referenceLinks = {
+  bp22: 'https://webstore.ansi.org/standards/aami/ANSIAAMIBP221994R2016-1729604',
+  amp: 'https://www.digitimer.com/wp-content/uploads/2019/10/NL108A-Pressure-Amplifier.pdf#page=1',
+  mr: 'https://www.documents.philips.com/assets/Instruction%20for%20Use/20210714/80d8544b18344c1da98fad6500f4166e.pdf#page=388',
+  scope:
+    'https://www.tek.com/en/documents/application-note/oscilloscope-and-high-voltage-probe-facilitate-motor-drive-design'
+}
+function sceneTip(mode) {
+  if (mode === 'bench') return '台架示意 · 传感器已放大'
+  if (mode === 'sensor') return '装配外观 · 拖动旋转，滚轮缩放'
+  return design === 'gel' ? '蓝色传压 · 橙色通大气 · 形变放大' : '分体式 · 上方流路，下方感压组件'
+}
+function partAction(id) {
+  const route = { die: 'principle', cable: 'wiring', jig: 'meters', scope: 'wiring' }
+  const target = route[id] || 'specs'
+  return `<button data-study="${target}">${studySections[target]} ↗</button>`
+}
+function partRefs(id) {
+  const refs = {
+    gel: [
+      ['app', 3, '图 5'],
+      ['npc', 2, '保护凝胶']
+    ],
+    die: [
+      ['mems', 2, '硅膜片'],
+      ['app', 5, '图 7']
+    ],
+    channel: [['app', 3, '液路与凝胶']],
+    vent: [
+      ['app', 4, '参考压力'],
+      ['npc', 2, '通气孔']
+    ],
+    dome: [['cpj', 15, '压力罩']],
+    pad: [
+      ['cpj', 1, '分体示例'],
+      ['cpj', 16, '额定参数']
+    ],
+    cable: [
+      ['s', 9, '4.1.2 e)'],
+      ['npc', 3, '器件端子']
+    ],
+    jig: [
+      ['s', 14, '图 3'],
+      ['s', 17, '测点']
+    ]
+  }
+  return refs[id] || []
+}
+function specSection() {
+  const pairs = [
+    ['测量范围', '−50 至 300 mmHg', '−30 至 300 mmHg'],
+    ['过压指标', '至少 125 psi', '最高 10 000 mmHg'],
+    ['工作激励', '直流 1–10 V，按 6 V 校准', '4–8 V，直流或交流，交流最高 5 kHz'],
+    ['灵敏度¹', '典型 5，范围 4.95–5.05', '5，容差 ±3%'],
+    ['输入 / 输出', '1 800–3 300 Ω / 285–315 Ω', '最小 200 Ω / 最大 3 000 Ω'],
+    ['电气隔离', '介电击穿 10 000 V DC，见注 ²', '绝缘电阻至少 1 GΩ，规格页未列击穿电压'],
+    ['电流指标', '风险电流最大 2 μA，见注 ²', '漏电流最大 1.5 μA，条件为 250 V、50 Hz'],
+    ['工作温度', '15–40 °C', '15–40 °C']
+  ]
+  return `<div class="specIntro"><b>同样测压，压力传到哪里？</b> 点下面的模型按钮，对照受压面和电连接。型号用于说明这一类结构，外壳、颜色及尺寸按教学需要简化。</div>
+ <div class="specPair">
+ <section><span>一体式 · 封装器件示例</span><h3>NovaSensor NPC-100 / 120</h3>
+ <p>液柱 → 医用绝缘凝胶 → 硅膜片。压力从上方传入，芯片背面的小孔通大气。器件封装进一次性流路后，现场不用另配感压座。</p>
+ <button data-design="gel">打开一体式剖面 →</button></section>
+ <section><span>分体式 · 传感器与配件示例</span><h3>MEMSCAP CPJ840J6</h3>
+ <p>液柱 → 一次性压力罩的隔膜 → 感压组件。CPJ84022 是配套压力罩之一。要核对接合面、配套管路和监护仪适配线。</p>
+ <button data-design="split">拆开传压隔膜和底座 →</button></section>
+ </div>
+ <table class="specTable"><thead><tr><th>资料项目</th><th>NPC-100 / 120</th><th>CPJ840J6</th></tr></thead><tbody>${pairs.map(([label, a, b]) => `<tr><th>${label}</th><td>${a}</td><td>${b}</td></tr>`).join('')}</tbody></table>
+ <div class="benchNote">¹ 单位为 μV/V/mmHg。² NPC 表注 5 说明该项做过鉴定，生产时不逐件测试。介电击穿、绝缘电阻、漏电流的试验条件不同。切勿把耐压数据当作供电电压。器件指标不能代替成套产品的合格判定。</div>
+ <details class="surveyContext"><summary>同为凝胶封装，1620 的参数能直接套用吗？</summary><p>1620 数据表第 2 页列出 −50 至 300 mmHg、过载至少 125 psi、激励 2–10 V（直流或交流有效值，典型 6 V）、输入 1 200–3 200 Ω、输出 285–315 Ω，绝缘击穿电压典型值 10 000 V DC。各项按该型号与资料版本单独核实。第 5 页的三种焊盘可在“四线接法”中比较。</p></details>
+ <div class="studySources">${[
+   ['sensor', 1, '1620 构造'],
+   ['sensor', 2, '1620 规格'],
+   ['npc', 2, '规格'],
+   ['cpj', 15, '压力罩'],
+   ['cpj', 16, '规格'],
+   ['app', 3, '图 5'],
+   ['s', 10, '要求']
+ ]
+   .map(cite)
+   .join('')}</div>`
+}
+function studyDialog(key, detail) {
+  if (!studyTabs.includes(key)) return
+  stopPlay()
+  const active = el('dialog').open && el('dialog').classList.contains('study')
+  if (!active) {
+    startBenchStudy()
+    if (key === 'meters' && /^[0-3]$/.test(detail))
+      Object.assign(benchState.test, BridgeCircuit.preset(Number(detail)))
+    modal(
+      '传感器与电桥实验室',
+      `<div id="studyNav" role="group" aria-label="学习专题">${studyTabs.map((t) => `<button data-study="${t}">${studySections[t]}</button>`).join('')}</div><section id="studyContent"></section>`,
+      'study'
+    )
+  }
+  $$('#studyNav button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.study === key))
+  const body = el('studyContent')
+  body.replaceChildren()
+  el('dialogBody').scrollTop = 0
+  if (key === 'specs') body.innerHTML = specSection()
+  else if (key === 'survey') mountSurvey(body, detail)
+  else mountBenchStudy(body, key)
+}
+
+</script>
+<script>
 const el = (id) => document.getElementById(id)
 const esc = (v) =>
   String(v ?? '').replace(
@@ -8040,6 +11073,7 @@ function readStudy() {
   }
 }
 const saved = readStudy()
+let design = 'gel'
 let lesson = lessons.find((l) => l.id === saved.lesson) || lessons[0]
 let level = [0, 1, 2, 3].includes(saved.level) ? saved.level : 0
 let answers = saved.answers || {},
@@ -8102,7 +11136,7 @@ function route(tab, id = lesson.id) {
 function showPage() {
   if (el('dialog').open) closeModal()
   stopPlay()
-  const [name, id, focus] = location.hash.slice(1).split('/')
+  const [name, id, focus, detail] = location.hash.slice(1).split('/')
   currentTab = ['lab', 'rules', 'map', 'search', 'quiz'].includes(name) ? name : 'lab'
   const nextLesson = lessons.find((l) => l.id === id)
   if (nextLesson && nextLesson !== lesson) {
@@ -8123,8 +11157,13 @@ function showPage() {
   el('workspace').classList.remove('open')
   el('stage').classList.remove('full')
   if (currentTab === 'lab') {
+    if (['pad', 'dome', 'split'].includes(focus)) design = 'split'
+    if (['gel', 'channel', 'die', 'vent', 'section', 'chip'].includes(focus)) design = 'gel'
     mountLesson()
     if (scene.parts().includes(focus)) selectPart(focus)
+    if (['section', 'split'].includes(focus)) setView('explode')
+    if (focus === 'chip' && scene.webgl) setView('chip')
+    if (studyTabs.includes(focus)) studyDialog(focus, detail)
   } else {
     el('reference').replaceChildren()
     if (currentTab === 'rules') rulesPage()
@@ -8177,15 +11216,16 @@ function mountLesson() {
   el('next').textContent = index === lessons.length - 1 ? '综合练习 →' : '下一课 →'
   el('summary').textContent = lesson.aim
   selectedPart = ''
-  el('sceneNote').textContent = '三维示意 · 传感器已放大'
+  el('sceneNote').textContent = sceneTip('bench')
   result = experiment().calc(params())
-  scene.mount(lesson.rig, params(), result)
+  scene.mount(lesson.rig, params(), result, design)
+  el('chipZoom').hidden = design !== 'gel'
+  $$('[data-design]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.design === design))
+  el('viewSwitch').querySelector('[data-view="explode"]').textContent = design === 'gel' ? '剖视' : '拆解'
   el('partList').innerHTML = scene
     .parts()
     .sort((a, b) => Object.keys(partInfo).indexOf(a) - Object.keys(partInfo).indexOf(b))
-    .map(
-      (id) => '<button data-part="' + id + '">' + (id === 'source' ? '压力源' : partInfo[id][0]) + '</button>'
-    )
+    .map((id) => '<button data-part="' + id + '">' + (partNames[id] || partInfo[id][0]) + '</button>')
     .join('')
   el('citations').innerHTML = compareBtn(lesson.refs, 'data-pair-lesson="1"') + lesson.refs.map(cite).join('')
   el('modelGuide').hidden = !scene.webgl
@@ -8207,13 +11247,24 @@ function renderText() {
   el('partCard').hidden = !selectedPart
   $$('#partList button').forEach((b) => b.classList.toggle('chosen', b.dataset.part === selectedPart))
   if (selectedPart) {
-    const [name, body] = partInfo[selectedPart]
+    const [name, body] =
+      scene.mode() === 'chip'
+        ? [
+            '压敏电阻 · R1 至 R4',
+            '俯视膜片，四个压敏电阻组成全桥。正压时 R1、R4 阻值下降，R2、R3 上升。两个中点向相反方向变化，差分信号增大。点击“电桥原理”核对同一组编号。图中线路为功能示意，位置和形变量经过放大。'
+          ]
+        : partInfo[selectedPart]
     el('partCard').innerHTML =
       '<div class="row"><b>' +
       name +
       '</b><button id="unfocus">返回全景</button></div><p>' +
       body +
-      '</p><div class="modelViews"><button data-view="sensor">装配全图</button><button data-view="explode">拆解全图</button></div>'
+      '</p><div class="modelViews"><button data-view="sensor">装配全图</button><button data-view="explode">' +
+      (design === 'gel' ? '剖视全图' : '拆解全图') +
+      '</button>' +
+      partAction(selectedPart) +
+      '</div>' +
+      partRefs(selectedPart).map(cite).join('')
     el('unfocus').onclick = () => setView('bench')
   }
 }
@@ -8225,7 +11276,7 @@ function selectPart(id) {
   renderText()
   if (innerWidth > 800) el('guide').scrollTop = 0
   if (!scene.webgl) return
-  const isSensor = ['valve', 'dome', 'pad', 'cable'].includes(id)
+  const isSensor = !['source', 'monitor', 'scope', 'jig'].includes(id)
   const views = isSensor
     ? [
         ['front', '正面'],
@@ -8251,10 +11302,17 @@ function selectPart(id) {
 }
 function setView(mode) {
   stopPlay()
-  selectedPart = ''
+  selectedPart = mode === 'chip' ? 'die' : ''
   scene.setView(mode)
-  el('sceneNote').textContent =
-    mode === 'bench' ? '三维示意 · 传感器已放大' : '三维结构示意 · 拖动旋转，滚轮缩放'
+  el('sceneNote').textContent = sceneTip(mode)
+  if (mode === 'chip') {
+    el('sceneNote').innerHTML =
+      lesson.id === 'chain'
+        ? '<button data-press="-30">−30</button><button data-press="0">零压</button><button data-press="100">+100</button><button data-study="principle">电桥原理 →</button>'
+        : '<button data-study="principle">电桥原理 →</button>　蓝 ↓ 降阻 · 红 ↑ 增阻'
+    syncChipPresets()
+    el('guide').scrollTop = 0
+  }
   renderText()
 }
 function buildControls() {
@@ -8334,6 +11392,13 @@ function refresh() {
   scene.update(p, result)
   el('play').disabled = !!result.graph.empty
   el('summary').textContent = lesson.aim
+  syncChipPresets()
+}
+function syncChipPresets() {
+  for (const b of $$('#sceneNote [data-press]')) {
+    b.title = '设为静压 ' + b.dataset.press + ' mmHg'
+    b.setAttribute('aria-pressed', Boolean(params().steady) && Number(b.dataset.press) === params().pressure)
+  }
 }
 el('controls').oninput = (e) => {
   const s = e.target
@@ -8364,6 +11429,7 @@ el('controls').onclick = (e) => {
   if (b.dataset.opt !== undefined) {
     const key = b.dataset.key
     p[key] = Number(b.dataset.opt)
+    if (key === 'steady' && !p.steady) p.pressure = Math.max(30, Math.min(260, p.pressure))
     if (key === 'preset') [p.fn, p.d] = presets[p.preset]
     if (key === 'event' && lesson.id === 'alarm') p.priority = p.event === 2 ? 2 : 1
   }
@@ -8520,6 +11586,29 @@ document.addEventListener('click', (e) => {
   if (d.tab) route(d.tab)
   if (d.lab) route('lab', d.lab)
   if (d.view) setView(d.view)
+  if (d.design) {
+    stopPlay()
+    design = d.design
+    if (el('dialog').open) closeModal()
+    const focus = design === 'gel' ? 'section' : 'split'
+    history.replaceState(null, '', '#lab/' + lesson.id + '/' + focus)
+    mountLesson()
+    setView('explode')
+  }
+  if (d.study)
+    studyDialog(
+      d.study === 'bridge'
+        ? lesson.id === 'bridge' || lesson.id === 'offset'
+          ? 'meters'
+          : 'principle'
+        : d.study
+    )
+  if (d.press !== undefined && lesson.id === 'chain') {
+    stopPlay()
+    Object.assign(params(), { steady: 1, pressure: Number(d.press) })
+    buildControls()
+    refresh()
+  }
   if (d.part) selectPart(d.part)
   if (d.doc) {
     stopPlay()

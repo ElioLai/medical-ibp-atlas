@@ -1,5 +1,7 @@
 """Check the two public entry points without the optional local reference library."""
 import argparse
+import csv
+import io
 from pathlib import Path
 import re
 from playwright.sync_api import sync_playwright
@@ -20,6 +22,119 @@ def inspect_bundle():
         assert not re.search(pattern, bundle, re.I), f"Unexpected resource: {pattern}"
     for notice in [ROOT / "LICENSE", *sorted((ROOT / "vendor").glob("*.LICENSE.txt"))]:
         assert notice.read_text(encoding="utf-8").replace("--", "—") in bundle, notice
+
+
+def study_checks(page, paint):
+    def press(selector):
+        page.click('#studyContent ' + selector)
+
+    def tab(name):
+        page.click(f'#studyNav [data-study="{name}"]')
+        paint()
+        assert not re.search(r"NaN|Infinity|undefined", page.inner_text("#studyContent"))
+
+    def reading(value):
+        assert value in page.inner_text('#probeDisplay'), page.inner_text('#probeDisplay')
+
+    def choose(name, value):
+        press(f'[data-opt="{name}"][data-val="{value}"]')
+
+    def pair(key):
+        press(f'[data-pair="{key}"]')
+
+    def record():
+        press('[data-command="capture"]')
+
+    def result(text):
+        assert text in page.inner_text('#captureResult'), page.inner_text('#captureResult')
+
+    reading('+3.000 mV')
+    choose('shape',1)
+    pair('Vp')
+    reading('+3.001500 V')
+    pair('Vn')
+    reading('+2.998500 V')
+    press('[data-terminal="sp"]')
+    press('[data-terminal="sn"]')
+    reading('+3.000 mV')
+    press('[data-command="swap"]')
+    reading('-3.000 mV')
+    choose('pressure',0)
+    reading('0.000 mV')
+    press('[data-command="reset"]')
+    tab('wiring')
+    choose('fault',1)
+    reading('-3.000 mV')
+    for wire in [2,3]:
+        choose('fault',wire)
+        reading('无有效读数')
+    choose('fault',0)
+    press('[data-command="pinout"]')
+    for key,txt in [('npc','同号'),('mr','屏蔽'),('pad','+E'),('amp','定位标记')]:
+        choose('connector',key)
+        assert txt in page.inner_text('.connectorExample')
+    tab('meters')
+    press('button[data-contact="s1"]')
+    record()
+    assert '先断开' in page.inner_text('#probeRecord')
+    press('button[data-contact="s1"]')
+    reading('+9.000000 V')
+    record()
+    pair('V2')
+    record()
+    result('2000 Ω')
+    press('.studySources [data-doc="s"][data-page="17"]')
+    page.click('#resumeStudy')
+    result('2000 Ω')
+    choose('task',1)
+    reading('+3.0000 mV')
+    record()
+    press('button[data-contact="s2"]')
+    reading('+2.3077 mV')
+    record()
+    result('300 Ω')
+    choose('task',2)
+    assert not page.locator('#studyContent [data-terminal="sn"]').count()
+    record()
+    pair('Vy')
+    record()
+    result('1.020')
+    choose('task',3)
+    press('[data-command="swap"]')
+    record()
+    assert '极性相反' in page.inner_text('#probeRecord')
+    pair('V3')
+    record()
+    result('+10.00 mmHg')
+    tab('survey')
+    assert page.locator('#surveyList [data-topic]').count()==25
+    page.select_option('#surveyFilter','old')
+    assert page.locator('#surveyList [data-topic]').count()==2
+    page.select_option('#surveyFilter','current')
+    assert page.locator('#surveyList [data-topic]').count()==23
+    page.fill('#surveyQuery','Zout')
+    press('[data-topic="zout"]')
+    press('[data-survey="read"]')
+    with page.expect_download() as d:
+        press('#surveyExport')
+    rows=list(csv.reader(io.StringIO(d.value.path().read_text('utf-8-sig'))))
+    assert len(rows)==26 and len({len(row) for row in rows})==1
+    assert any('Zout' in row[2] and 'Vo' in row[8] and row[-1]=='已读' for row in rows)
+    press('[data-survey="exercise"]')
+    assert page.evaluate("benchState.test.task")==1
+    tab('survey')
+    assert 'Zout' in page.inner_text('#surveyDetail h3')
+    for width in (1024,820,390,360,320):
+        page.set_viewport_size({'width':width,'height':810})
+        for name in ('specs','principle','wiring','meters','survey'):
+            tab(name)
+            over=page.evaluate("el('dialogBody').scrollWidth-el('dialogBody').clientWidth")
+            assert over<=1,(width,name,over)
+        if width<700:
+            page.select_option('#surveyMobile','phase')
+            assert '相位偏移' in page.inner_text('#surveyDetail h3')
+    page.set_viewport_size({'width':1440,'height':900})
+    print('Verified probes, connections, recording practice, export and five viewport widths.', flush=True)
 
 
 def check(browser, entry, screenshots):
@@ -63,7 +178,48 @@ def check(browser, entry, screenshots):
         snap("lab")
         page.click('[data-view="explode"]')
         paint()
+        assert page.evaluate("design==='gel' && scene.mode()==='explode'")
+        snap("section")
+        page.click('#chipZoom')
+        paint()
+        assert page.evaluate("scene.mode()==='chip' && selectedPart==='die'")
+        snap('chip')
+        for pressure, output in [('-30','-0.900 mV'),('0','0.000 mV'),('100','3.000 mV')]:
+            page.click(f'#sceneNote [data-press="{pressure}"]')
+            assert output in page.inner_text('#readout')
+            assert page.evaluate("params().steady===1")
+            page.click('#sceneNote [data-study="principle"]')
+            assert output in page.inner_text('#probeDisplay')
+            page.click('#close')
+        page.click('#controls [data-key="steady"][data-opt="0"]')
+        page.click('#viewSwitch [data-view="explode"]')
+        for part in ["channel","gel","die","vent","cable"]:
+            page.click(f'#partList [data-part="{part}"]')
+            assert page.evaluate("selectedPart")==part
+            assert page.locator("#partCard img").count()==0
+        page.click('#sensorBar [data-design="split"]')
+        paint()
         snap("model")
+        page.click('#sensorBar [data-study="specs"]')
+        assert '10 000 V DC' in page.inner_text('.specTable')
+        assert 'CPJ840J6' in page.inner_text('.specTable')
+        page.click('#studyContent [data-design="gel"]')
+        assert page.evaluate("design==='gel' && !el('dialog').open")
+        page.click('#sensorBar [data-study="bridge"]')
+        paint()
+        snap('bridge')
+        study_checks(page, paint)
+        page.click('#close')
+        search_model("绝缘凝胶", "gel")
+        page.click('[data-tab="search"]')
+        page.select_option('#sourceGroup',label="记录清单")
+        page.fill('#query','5.3.3.2')
+        best=page.locator('.hit').first
+        assert '第 0 页' not in best.inner_text()
+        best.locator('button').click()
+        page.wait_for_selector('#surveyDetail h3')
+        assert "Zout" in page.inner_text('#surveyDetail h3')
+        page.click('#close')
         for key in page.evaluate("lessons.map(lesson => lesson.id)"):
             page.goto(entry.as_uri() + "#lab/" + key)
             page.wait_for_function("k => lesson.id === k", arg=key)

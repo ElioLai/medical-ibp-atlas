@@ -15,6 +15,7 @@ function readStudy() {
   }
 }
 const saved = readStudy()
+let design = 'gel'
 let lesson = lessons.find((l) => l.id === saved.lesson) || lessons[0]
 let level = [0, 1, 2, 3].includes(saved.level) ? saved.level : 0
 let answers = saved.answers || {},
@@ -77,7 +78,7 @@ function route(tab, id = lesson.id) {
 function showPage() {
   if (el('dialog').open) closeModal()
   stopPlay()
-  const [name, id, focus] = location.hash.slice(1).split('/')
+  const [name, id, focus, detail] = location.hash.slice(1).split('/')
   currentTab = ['lab', 'rules', 'map', 'search', 'quiz'].includes(name) ? name : 'lab'
   const nextLesson = lessons.find((l) => l.id === id)
   if (nextLesson && nextLesson !== lesson) {
@@ -98,8 +99,13 @@ function showPage() {
   el('workspace').classList.remove('open')
   el('stage').classList.remove('full')
   if (currentTab === 'lab') {
+    if (['pad', 'dome', 'split'].includes(focus)) design = 'split'
+    if (['gel', 'channel', 'die', 'vent', 'section', 'chip'].includes(focus)) design = 'gel'
     mountLesson()
     if (scene.parts().includes(focus)) selectPart(focus)
+    if (['section', 'split'].includes(focus)) setView('explode')
+    if (focus === 'chip' && scene.webgl) setView('chip')
+    if (studyTabs.includes(focus)) studyDialog(focus, detail)
   } else {
     el('reference').replaceChildren()
     if (currentTab === 'rules') rulesPage()
@@ -152,15 +158,16 @@ function mountLesson() {
   el('next').textContent = index === lessons.length - 1 ? '综合练习 →' : '下一课 →'
   el('summary').textContent = lesson.aim
   selectedPart = ''
-  el('sceneNote').textContent = '三维示意 · 传感器已放大'
+  el('sceneNote').textContent = sceneTip('bench')
   result = experiment().calc(params())
-  scene.mount(lesson.rig, params(), result)
+  scene.mount(lesson.rig, params(), result, design)
+  el('chipZoom').hidden = design !== 'gel'
+  $$('[data-design]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.design === design))
+  el('viewSwitch').querySelector('[data-view="explode"]').textContent = design === 'gel' ? '剖视' : '拆解'
   el('partList').innerHTML = scene
     .parts()
     .sort((a, b) => Object.keys(partInfo).indexOf(a) - Object.keys(partInfo).indexOf(b))
-    .map(
-      (id) => '<button data-part="' + id + '">' + (id === 'source' ? '压力源' : partInfo[id][0]) + '</button>'
-    )
+    .map((id) => '<button data-part="' + id + '">' + (partNames[id] || partInfo[id][0]) + '</button>')
     .join('')
   el('citations').innerHTML = compareBtn(lesson.refs, 'data-pair-lesson="1"') + lesson.refs.map(cite).join('')
   el('modelGuide').hidden = !scene.webgl
@@ -182,13 +189,24 @@ function renderText() {
   el('partCard').hidden = !selectedPart
   $$('#partList button').forEach((b) => b.classList.toggle('chosen', b.dataset.part === selectedPart))
   if (selectedPart) {
-    const [name, body] = partInfo[selectedPart]
+    const [name, body] =
+      scene.mode() === 'chip'
+        ? [
+            '压敏电阻 · R1 至 R4',
+            '俯视膜片，四个压敏电阻组成全桥。正压时 R1、R4 阻值下降，R2、R3 上升。两个中点向相反方向变化，差分信号增大。点击“电桥原理”核对同一组编号。图中线路为功能示意，位置和形变量经过放大。'
+          ]
+        : partInfo[selectedPart]
     el('partCard').innerHTML =
       '<div class="row"><b>' +
       name +
       '</b><button id="unfocus">返回全景</button></div><p>' +
       body +
-      '</p><div class="modelViews"><button data-view="sensor">装配全图</button><button data-view="explode">拆解全图</button></div>'
+      '</p><div class="modelViews"><button data-view="sensor">装配全图</button><button data-view="explode">' +
+      (design === 'gel' ? '剖视全图' : '拆解全图') +
+      '</button>' +
+      partAction(selectedPart) +
+      '</div>' +
+      partRefs(selectedPart).map(cite).join('')
     el('unfocus').onclick = () => setView('bench')
   }
 }
@@ -200,7 +218,7 @@ function selectPart(id) {
   renderText()
   if (innerWidth > 800) el('guide').scrollTop = 0
   if (!scene.webgl) return
-  const isSensor = ['valve', 'dome', 'pad', 'cable'].includes(id)
+  const isSensor = !['source', 'monitor', 'scope', 'jig'].includes(id)
   const views = isSensor
     ? [
         ['front', '正面'],
@@ -226,10 +244,17 @@ function selectPart(id) {
 }
 function setView(mode) {
   stopPlay()
-  selectedPart = ''
+  selectedPart = mode === 'chip' ? 'die' : ''
   scene.setView(mode)
-  el('sceneNote').textContent =
-    mode === 'bench' ? '三维示意 · 传感器已放大' : '三维结构示意 · 拖动旋转，滚轮缩放'
+  el('sceneNote').textContent = sceneTip(mode)
+  if (mode === 'chip') {
+    el('sceneNote').innerHTML =
+      lesson.id === 'chain'
+        ? '<button data-press="-30">−30</button><button data-press="0">零压</button><button data-press="100">+100</button><button data-study="principle">电桥原理 →</button>'
+        : '<button data-study="principle">电桥原理 →</button>　蓝 ↓ 降阻 · 红 ↑ 增阻'
+    syncChipPresets()
+    el('guide').scrollTop = 0
+  }
   renderText()
 }
 function buildControls() {
@@ -309,6 +334,13 @@ function refresh() {
   scene.update(p, result)
   el('play').disabled = !!result.graph.empty
   el('summary').textContent = lesson.aim
+  syncChipPresets()
+}
+function syncChipPresets() {
+  for (const b of $$('#sceneNote [data-press]')) {
+    b.title = '设为静压 ' + b.dataset.press + ' mmHg'
+    b.setAttribute('aria-pressed', Boolean(params().steady) && Number(b.dataset.press) === params().pressure)
+  }
 }
 el('controls').oninput = (e) => {
   const s = e.target
@@ -339,6 +371,7 @@ el('controls').onclick = (e) => {
   if (b.dataset.opt !== undefined) {
     const key = b.dataset.key
     p[key] = Number(b.dataset.opt)
+    if (key === 'steady' && !p.steady) p.pressure = Math.max(30, Math.min(260, p.pressure))
     if (key === 'preset') [p.fn, p.d] = presets[p.preset]
     if (key === 'event' && lesson.id === 'alarm') p.priority = p.event === 2 ? 2 : 1
   }
@@ -495,6 +528,29 @@ document.addEventListener('click', (e) => {
   if (d.tab) route(d.tab)
   if (d.lab) route('lab', d.lab)
   if (d.view) setView(d.view)
+  if (d.design) {
+    stopPlay()
+    design = d.design
+    if (el('dialog').open) closeModal()
+    const focus = design === 'gel' ? 'section' : 'split'
+    history.replaceState(null, '', '#lab/' + lesson.id + '/' + focus)
+    mountLesson()
+    setView('explode')
+  }
+  if (d.study)
+    studyDialog(
+      d.study === 'bridge'
+        ? lesson.id === 'bridge' || lesson.id === 'offset'
+          ? 'meters'
+          : 'principle'
+        : d.study
+    )
+  if (d.press !== undefined && lesson.id === 'chain') {
+    stopPlay()
+    Object.assign(params(), { steady: 1, pressure: Number(d.press) })
+    buildControls()
+    refresh()
+  }
   if (d.part) selectPart(d.part)
   if (d.doc) {
     stopPlay()

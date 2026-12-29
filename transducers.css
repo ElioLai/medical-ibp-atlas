@@ -1,0 +1,814 @@
+#sensorBar,
+#sensorBar button,
+#studyNav,
+.studySources,
+.benchRow,
+.benchActions,
+.benchButtons {
+  display: flex;
+  align-items: center;
+}
+#sensorBar {
+  gap: 8px;
+  padding: 7px 14px;
+  border-bottom: 1px solid var(--line);
+  background: #fff;
+  justify-content: flex-start;
+}
+#sensorBar button {
+  justify-content: center;
+  gap: 5px;
+  font-size: 12px;
+  padding: 5px 11px;
+  white-space: nowrap;
+}
+#sensorBar .wireEntry {
+  margin-left: auto;
+  background: var(--blue);
+  color: white;
+  border-color: var(--blue);
+  font-weight: 600;
+}
+#sensorBar .wireEntry:hover {
+  background: var(--deep);
+}
+#partCard .cite {
+  font-size: 11px;
+  margin: 7px 6px 0 0;
+  padding: 3px;
+}
+.modelViews {
+  flex-wrap: wrap;
+}
+#partList button {
+  padding-inline: 7px;
+}
+dialog.study {
+  width: min(1090px, 96vw);
+  height: min(860px, 95dvh);
+  max-height: 95dvh;
+}
+.study #dialogBody {
+  padding: 0;
+  background: #f8fafd;
+}
+#studyNav {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  gap: 16px;
+  padding: 0 21px;
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
+#studyNav button {
+  background: none;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  padding: 12px 10px 10px;
+  color: #516681;
+}
+#studyNav button[aria-pressed='true'] {
+  border-color: var(--blue);
+  color: var(--blue);
+  font-weight: 700;
+}
+#studyContent {
+  padding: 16px 21px 22px;
+}
+#studyContent p {
+  font-size: 13px;
+  line-height: 1.7;
+  margin: 6px 0 10px;
+  color: #405a74;
+}
+#studyContent h3 {
+  font-size: 16px;
+  margin: 3px 0;
+}
+#studyContent button {
+  font-size: 13px;
+}
+.specIntro {
+  font-size: 13px;
+  color: #425b78;
+}
+.specIntro b {
+  color: var(--ink);
+  margin-right: 8px;
+  font-size: 15px;
+}
+.specPair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin: 12px 0;
+}
+.specPair section,
+.benchCard {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: white;
+  min-width: 0;
+}
+.specPair section {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+}
+.specPair section > span {
+  color: var(--teal);
+  font-weight: bold;
+  font-size: 12px;
+}
+.specPair section + section > span {
+  color: var(--blue);
+}
+.specPair button {
+  color: var(--blue);
+  margin-top: auto;
+  padding: 5px 11px;
+}
+.specTable {
+  width: 100%;
+  border-spacing: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  table-layout: fixed;
+  font-size: 13px;
+  background: white;
+}
+.specTable th,
+.specTable td {
+  padding: 6px 12px;
+  text-align: left;
+  vertical-align: top;
+  border: 0;
+  border-bottom: 1px solid #e6ecf4;
+  overflow-wrap: anywhere;
+}
+.specTable th:first-child {
+  width: 18%;
+  color: #37516a;
+}
+.specTable thead {
+  background: #eaf1fa;
+  color: #1c517d;
+}
+.specTable tbody tr:last-child > * {
+  border-bottom: 0;
+}
+.benchNote {
+  font-size: 12px;
+  background: #fff6e8;
+  color: #784921;
+  padding: 9px 12px;
+  border-radius: 8px;
+  margin-top: 11px;
+  line-height: 1.75;
+}
+.studySources {
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+#studyContent .cite,
+.studySources a {
+  font-size: 12px;
+  margin: 0;
+  padding: 3px 7px;
+  color: var(--blue);
+}
+@media (max-width: 1150px) {
+  #partList button {
+    padding-inline: 5px;
+  }
+}
+@media (max-width: 700px) {
+  #sensorBar {
+    padding: 5px;
+    gap: 4px;
+  }
+  #sensorBar button {
+    padding: 5px 6px;
+  }
+  #studyContent {
+    padding: 11px;
+  }
+  #studyNav {
+    padding: 0 6px;
+    gap: 1px;
+    justify-content: space-between;
+  }
+  #studyNav button {
+    font-size: 12px;
+    padding: 10px 2px 8px;
+  }
+  .specPair {
+    gap: 7px;
+    grid-template-columns: 1fr;
+  }
+  .specTable td,
+  .specTable th {
+    padding: 6px;
+    font-size: 12px;
+  }
+  .specTable th:first-child {
+    width: 21%;
+  }
+  .study #dialogTitle {
+    font-size: 15px;
+  }
+  .study .dialogHead {
+    padding: 8px 12px;
+  }
+  .benchCard {
+    padding: 11px;
+  }
+}
+@media (max-width: 415px) {
+  #sensorBar svg {
+    display: none;
+  }
+  #sensorBar button {
+    font-size: 11px;
+    padding: 5px 5px;
+  }
+  #partList button {
+    padding-inline: 4px;
+  }
+}
+@media (max-width: 350px) {
+  #sensorBar button {
+    padding-inline: 2px;
+  }
+  #studyNav button {
+    font-size: 11px;
+  }
+}
+.benchColumns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.75fr) minmax(330px, 1fr);
+  gap: 12px;
+}
+.benchRow,
+.benchActions {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.benchButtons {
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.benchLab .benchButtons button,
+.underDiagram button {
+  padding: 5px 9px;
+  color: #354f69;
+}
+#studyContent button[aria-pressed='true'] {
+  background: var(--tint);
+  color: var(--blue);
+  border-color: #8bb6ed;
+}
+#studyContent .benchButtons button:hover {
+  background: #f4f9ff;
+  border-color: #96bce9;
+}
+.benchActions button {
+  padding: 6px 11px;
+}
+.benchControl {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 13px;
+}
+.benchControl .benchActions {
+  margin-top: auto;
+  padding-top: 4px;
+}
+.benchControl .benchButtons button {
+  flex: 1;
+}
+.benchSlider {
+  display: block;
+}
+.benchSlider span,
+.probeHeader,
+.probeHint {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+}
+.benchSlider output {
+  color: var(--blue);
+  font-weight: 650;
+}
+.benchSlider input[type='range'] {
+  display: block;
+  width: 100%;
+  margin: 5px 0 0;
+  accent-color: var(--blue);
+}
+#probeDisplay {
+  border-radius: 9px;
+  background: #0c2b43;
+  color: #c0d8eb;
+  padding: 9px 13px;
+  font-size: 12px;
+}
+#probeDisplay strong {
+  display: block;
+  color: #8ef1d3;
+  font:
+    bold 24px/1.45 Consolas,
+    monospace;
+  letter-spacing: 0.4px;
+}
+.probeHeader,
+.probePresets {
+  margin-bottom: 9px;
+}
+.probeHeader label {
+  flex: 1;
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  white-space: nowrap;
+  font-weight: 650;
+}
+.probeHeader select {
+  flex: 1;
+  padding: 6px 5px;
+  font-size: 13px;
+}
+.probeHeader .redTip,
+.probeHeader .redTip select {
+  color: #ac242b;
+}
+#studyContent .probeHeader button {
+  padding: 3px 10px;
+  font-size: 17px;
+}
+.probeHint span {
+  flex: 1;
+  font-size: 11px;
+  color: var(--muted);
+}
+#studyContent .probeHint button {
+  padding: 3px 6px;
+  font-size: 12px;
+}
+#studyContent .probePresets button {
+  padding-inline: 7px;
+  font-size: 12px;
+}
+.probeHint button:first-child[aria-pressed='true'] {
+  color: #ae2932 !important;
+  border-color: #f0b5a9 !important;
+  background: #fff3ed !important;
+}
+.drawingCard {
+  display: flex;
+  flex-direction: column;
+}
+.svgWindow {
+  width: 100%;
+  overflow: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
+  margin-block: 4px;
+}
+.circuitGraphic {
+  display: block;
+  width: 100%;
+  font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+  touch-action: pan-x pan-y;
+}
+.svgWindow.enlarged #studyDrawing {
+  min-width: 720px;
+}
+.testJack {
+  cursor: pointer;
+}
+.testJack:hover circle,
+.testJack:hover path {
+  stroke: #1678ec;
+  stroke-width: 3.5;
+}
+.underDiagram {
+  justify-content: center;
+  margin-bottom: 8px;
+}
+#studyContent .expandWire {
+  display: none;
+}
+#diagramFoot {
+  margin-top: auto;
+}
+#diagramFoot > b,
+.benchExplain b,
+.connectorExample b {
+  color: #254c74;
+  font-size: 13px;
+}
+.benchStats {
+  display: flex;
+  background: #f0f6fb;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.benchStats div {
+  padding: 7px 3px;
+  flex: 1;
+  text-align: center;
+  color: #53738e;
+  font-size: 12px;
+}
+.benchStats b {
+  display: block;
+  color: #154476;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.benchExplain {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+.benchExplain section {
+  background: #edf3f9;
+  border-radius: 9px;
+  padding: 12px 14px;
+}
+#studyContent .benchExplain p,
+#studyContent #diagramFoot p:last-child {
+  margin-bottom: 0;
+}
+.benchExplain .resultText,
+.stepStatus {
+  font-weight: 650;
+  color: var(--teal);
+}
+.stepStatus {
+  font-size: 12px;
+  margin-top: 5px;
+}
+.taskChips {
+  margin-bottom: 12px;
+}
+.taskChips button {
+  flex: 1;
+}
+.connectorExample {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(260px, 1fr);
+  align-items: center;
+  gap: 14px;
+  margin-top: 12px;
+}
+.connectorExample .benchButtons {
+  margin: 9px 0 12px;
+}
+.connectorExample svg {
+  max-width: 380px;
+  margin: auto;
+}
+@media (max-width: 1000px) {
+  .benchColumns {
+    grid-template-columns: minmax(0, 1fr) minmax(294px, 0.8fr);
+  }
+  .benchControl {
+    gap: 8px;
+  }
+  #studyContent .benchRow h3 {
+    font-size: 14px;
+  }
+  .benchStats b {
+    font-size: 13px;
+  }
+  .drawingCard {
+    padding: 12px;
+  }
+  #diagramFoot {
+    margin-top: 8px;
+  }
+  #studyContent .expandWire {
+    display: block;
+    font-size: 12px;
+    margin-left: auto;
+  }
+  .underDiagram {
+    justify-content: flex-start;
+  }
+  #studyContent .switchControls button {
+    font-size: 12px;
+    padding: 5px;
+  }
+}
+@media (max-width: 790px) {
+  .benchColumns,
+  .benchExplain,
+  .connectorExample {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 9px;
+  }
+  .benchControl {
+    gap: 12px;
+  }
+  .benchExplain {
+    margin-top: 9px;
+  }
+  .taskChips .benchButtons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .benchStats b {
+    font-size: 12px;
+  }
+  .benchStats div {
+    padding-inline: 1px;
+  }
+  .probeHint span {
+    font-size: 12px;
+  }
+  #studyContent .benchButtons button {
+    font-size: 12px;
+    padding: 5px 7px;
+  }
+  .drawingCard .benchRow {
+    gap: 6px;
+  }
+  .svgWindow.enlarged #studyDrawing {
+    min-width: 580px;
+  }
+  #studyContent .connectorExample .benchButtons {
+    gap: 4px;
+  }
+}
+#sensorBar [data-study='survey'] {
+  gap: 0;
+}
+#studyContent .probePresets:has(button:nth-child(4)) {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.surveyIntro,
+.surveyFilter,
+.surveyHeading,
+.surveyMove,
+.surveyJumps {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+.surveyIntro button {
+  color: var(--blue);
+}
+.surveyFilter {
+  margin: 5px 0 12px;
+  font-size: 13px;
+}
+.surveyFilter input {
+  flex: 1;
+  max-width: 460px;
+}
+.surveyFilter span {
+  margin-left: auto;
+  color: var(--muted);
+}
+.surveyGrid {
+  display: grid;
+  grid-template-columns: minmax(245px, 0.43fr) minmax(0, 1fr);
+  gap: 12px;
+  align-items: stretch;
+}
+#surveyList {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  position: relative;
+  overflow-y: auto;
+  max-height: min(570px, 62dvh);
+  padding: 6px;
+  scrollbar-width: thin;
+}
+#surveyList button {
+  width: 100%;
+  border: 0;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  text-align: left;
+  padding: 8px;
+  color: #324e6d;
+}
+#surveyList button[aria-current='true'] {
+  background: #e3f0ff;
+  color: var(--blue);
+  font-weight: 700;
+}
+#surveyList small {
+  color: #527291;
+  font:
+    13px Consolas,
+    monospace;
+}
+#surveyList i {
+  color: var(--teal);
+  margin-left: auto;
+}
+#surveyMobile {
+  display: none;
+}
+.surveyHeading {
+  font-size: 12px;
+  color: var(--muted);
+}
+.formKind {
+  padding: 2px 8px;
+  background: #e8f6f2;
+  color: #087566;
+  border-radius: 4px;
+  font-weight: 600;
+}
+#surveyDetail h3 {
+  font-size: 20px;
+  margin: 2px 0 10px;
+}
+.clauseMap {
+  display: flex;
+  background: #ecf3fb;
+  color: #51677f;
+  border-radius: 7px;
+  padding: 8px 3px;
+  font-size: 12px;
+  text-align: center;
+}
+.clauseMap div {
+  flex: 1;
+}
+.clauseMap b {
+  display: block;
+  color: #174579;
+  font-size: 14px;
+}
+#surveyDetail h4 {
+  font-size: 14px;
+  color: #12385f;
+  margin: 12px 0 3px;
+}
+#surveyDetail p {
+  margin: 0;
+  font-size: 14px;
+}
+.fieldTags {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin: 6px 0;
+}
+.fieldTags li {
+  color: #235966;
+  background: #f2f9fb;
+  border: 1px solid #cce5e9;
+  padding: 3px 8px;
+  font-size: 13px;
+  border-radius: 6px;
+}
+.surveyJumps {
+  justify-content: flex-start;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+.surveyMove {
+  border-top: 1px solid var(--line);
+  margin-top: 14px;
+  padding-top: 12px;
+}
+.surveyContext {
+  padding: 11px 2px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.surveyContext summary {
+  cursor: pointer;
+  color: #3b6085;
+}
+@media (max-width: 820px) {
+  .surveyGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #surveyList {
+    display: none;
+  }
+  #surveyMobile {
+    display: block;
+    width: 100%;
+    font-weight: 600;
+    color: #164877;
+  }
+  .surveyFilter {
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .surveyFilter input {
+    min-width: 150px;
+  }
+  .surveyIntro {
+    flex-wrap: wrap;
+    gap: 0;
+  }
+  .surveyFilter span {
+    width: 100%;
+    text-align: right;
+    font-size: 12px;
+  }
+  #surveyDetail p,
+  .fieldTags li {
+    font-size: 13px;
+  }
+  .clauseMap b {
+    font-size: 12px;
+  }
+  .surveyMove button {
+    padding: 6px;
+  }
+  .surveyJumps button {
+    font-size: 12px;
+    padding: 6px;
+  }
+}
+@media (max-width: 525px) {
+  #sensorBar {
+    gap: 3px;
+    padding-inline: 4px;
+  }
+  #sensorBar button {
+    font-size: 11px;
+    padding-inline: 6px;
+  }
+  #sensorBar .wireEntry svg {
+    display: none;
+  }
+}
+@media (max-width: 390px) {
+  #sensorBar button {
+    padding-inline: 4px;
+  }
+  #sensorBar [data-study='survey'] span {
+    display: none;
+  }
+}
+@media (max-width: 350px) {
+  #sensorBar button {
+    padding-inline: 2px;
+    font-size: 10px;
+  }
+  #sensorBar .seg {
+    gap: 0;
+    padding: 2px;
+  }
+}
+@media (max-width: 420px) {
+  #viewTools #overhead {
+    display: none;
+  }
+}
+@media (max-width: 350px) {
+  #viewSwitch button {
+    padding-inline: 3px;
+  }
+  #viewTools button {
+    padding-inline: 4px;
+  }
+  #sceneNote {
+    font-size: 10px;
+  }
+}
+#sceneNote button[data-press][aria-pressed='true'] {
+  background: #0964cd;
+  color: white;
+  border-color: #0964cd;
+}
+@media (max-width: 360px) {
+  #sceneNote button {
+    padding-inline: 4px;
+  }
+}
+#resumeStudy {
+  margin-left: auto;
+  flex-shrink: 0;
+  padding: 4px 9px;
+  font-size: 12px;
+  color: var(--blue);
+}

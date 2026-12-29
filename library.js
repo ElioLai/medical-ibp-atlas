@@ -48,6 +48,25 @@ let readerPage = 1,
   readerZoom = 1,
   readerMode = 'image'
 function openDoc(key, n, keep = false) {
+  if (!keep && el('dialog').open && el('dialog').classList.contains('study')) {
+    // Keep the live DOM so entries, selected probes and unexported readings survive a source check.
+    const content = el('dialogBody'),
+      children = Array.from(content.childNodes),
+      scroll = content.scrollTop
+    const title = el('dialogTitle').textContent
+    const back = document.createElement('button')
+    back.id = 'resumeStudy'
+    back.textContent = '返回专题'
+    el('close').before(back)
+    back.onclick = () => {
+      modal(title, '', 'study')
+      content.replaceChildren(...children)
+      content.scrollTop = scroll
+      back.remove()
+      el('close').focus({ preventScroll: true })
+    }
+    el('dialog').addEventListener('close', () => back.remove(), { once: true })
+  }
   const doc = local?.docs[key]
   if (!doc) {
     modal(
@@ -219,9 +238,13 @@ function searchEntries() {
   const terms = {
     source: 'pressure reference',
     valve: 'stopcock',
-    dome: 'dome diaphragm',
-    pad: 'pressure transducer sensing element',
-    cable: 'transducer cable',
+    channel: '一体式 fluid path',
+    gel: '一体式 dielectric gel 凝胶封装',
+    die: 'MEMS silicon diaphragm 压敏电阻',
+    vent: 'vent hole 参考大气',
+    dome: '分体式 dome diaphragm',
+    pad: '分体式 金黄色圆面 pressure transducer sensing element',
+    cable: '信号电缆 transducer cable',
     monitor: 'patient monitor',
     scope: 'oscilloscope',
     jig: 'bridge test fixture'
@@ -230,6 +253,59 @@ function searchEntries() {
     const lab = id === 'scope' ? 'step' : id === 'jig' ? 'bridge' : 'chain'
     add('model-' + id, 0, title + ' · ' + terms[id], '三维模型', description, lab + '/' + id)
   }
+  add(
+    'model-chip',
+    0,
+    '压敏电阻 R1 至 R4 · 惠斯通全桥',
+    '三维模型',
+    '显微示意放大硅膜片四个桥臂的阻值变化，比较静态负压、平衡零点和正压。',
+    'chain/chip',
+    '芯片 膜片 桥臂 全桥'
+  )
+  const studyIndex = [
+    [
+      'specs',
+      '传感器型号与参数',
+      'CPJ840J6 配套压力罩与 NPC-100 / 120 医用绝缘凝胶，核对量程、激励电压、介电击穿、绝缘电阻与漏电流。',
+      '耐压 一体式 分体式'
+    ],
+    [
+      'principle',
+      '惠斯通电桥 · 两组分压器',
+      '四个压敏电阻的平衡、差分、共模与零点偏移。可在菱形和两组分压器之间切换。',
+      'wheatstone 电阻桥 桥臂'
+    ],
+    [
+      'wiring',
+      '四线接口与示波器',
+      '转接板引出 EXC+、EXC−、SIG+、SIG−，连接直流稳压源和差分输入。对照 NL108A、NPC-100、1620、MR400 的接口资料。',
+      '线色 线缆 剥线 插座 插头 孔位 焊盘 配线 针脚'
+    ],
+    [
+      'meters',
+      '万用表测点与开关',
+      '点选红黑表笔，测 V1、V2、V3、Vo、Vc、Vx、Vy，练习输入阻抗、输出阻抗、对称性与失调。',
+      '接法 电压 S1 S2'
+    ],
+    [
+      'survey',
+      '原始记录与换版',
+      '对照 2010 和 2025 版的检验项目，含记录字段、仪器信息和 ANSI/AAMI BP22 官方目录。',
+      '清单 表单'
+    ]
+  ]
+  for (const [key, title, body, tags] of studyIndex)
+    add('study-' + key, 0, title, '接线与记录', body, 'chain/' + key, tags)
+  for (const v of surveyItems)
+    add(
+      'sheet-' + v.key,
+      0,
+      v.title + ' · ' + (v.now || '旧版 ' + v.old),
+      '记录清单',
+      v.measure + ' ' + v.fields.split('|').join('、') + '。' + v.review,
+      v.lab + '/survey/' + v.key,
+      [v.old, v.method, v.group].join(' ')
+    )
   for (const [i, c] of investigations.entries())
     add('cases', i + 1, c.title, '故障推演', c.scene + ' ' + c.why)
   for (const row of comparisons)
@@ -361,8 +437,12 @@ function searchPage() {
           const where =
             e.group === '三维模型'
               ? '查看部件'
-              : e.group === '课程'
-                ? '实验讲解'
+              : e.lab
+                ? e.group === '课程'
+                  ? '实验讲解'
+                  : e.group === '记录清单'
+                    ? '查看字段'
+                    : '打开专题'
                 : e.k === 'cases'
                   ? '案例 ' + e.n
                   : doc && doc.ext !== 'pdf'

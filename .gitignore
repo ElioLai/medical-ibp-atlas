@@ -20,6 +20,9 @@
 !/docs/guide.md
 !/docs/lab.png
 !/docs/model.png
+!/docs/section.png
+!/docs/chip.png
+!/docs/bridge.png
 /models/*
 !/models/*.js
 /vendor/*

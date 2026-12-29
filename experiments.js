@@ -26,25 +26,30 @@ const presets = [
 const snSelect = select('snIndex', '标称灵敏度 · μV/V/mmHg', '5', '40')
 const experiments = {
   chain: {
-    init: { pressure: 100, exc: 6, snIndex: 0 },
-    controls: () => [
-      range('pressure', '平均压力', 30, 260, 1, 'mmHg'),
+    init: { pressure: 100, exc: 6, snIndex: 0, steady: 0 },
+    controls: (p) => [
+      select('steady', '压力输入', '模拟脉动', '静态台架'),
+      p.steady
+        ? range('pressure', '静态压力', -30, 300, 1, 'mmHg')
+        : range('pressure', '平均压力', 30, 260, 1, 'mmHg'),
       range('exc', '激励电压', 4, 8, 0.5, 'V'),
       snSelect
     ],
     calc(p) {
       const sn = [5, 40][p.snIndex],
         gain = sn * p.exc
-      const source = makeWave(p.pressure)
-      const graph = scaleWave('模拟动脉压波形', source)
+      const source = makeWave(p.pressure, p.steady ? 0 : 1)
+      const graph = scaleWave(p.steady ? '静态压力 · 稳态输入' : '模拟动脉压波形', source)
       graph.lines[0].name = '传感器输入'
       return measured(
         [
-          ['平均压力', p.pressure + ' mmHg'],
-          ['平均桥路输出', num((gain * p.pressure) / 1000, 3) + ' mV'],
+          [p.steady ? '静态压力' : '平均压力', p.pressure + ' mmHg'],
+          [p.steady ? '差分输出' : '平均桥路输出', num((gain * p.pressure) / 1000, 3) + ' mV'],
           ['换算系数', num(gain, 1) + ' μV/mmHg']
         ],
-        '调节激励，观察桥路输出如何变化。理想换算使用实际激励，压力示值保持不变。',
+        p.steady
+          ? '零压时理想全桥平衡。把压力降到零以下，观察两组电阻的变化方向互换，输出变为负值。'
+          : '调节激励，观察桥路输出如何变化。理想换算使用实际激励，压力示值保持不变。',
         graph,
         { pressure: p.pressure, trace: source }
       )

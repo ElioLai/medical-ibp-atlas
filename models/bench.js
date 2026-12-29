@@ -1,5 +1,5 @@
 /* Arrange the reusable instruments around the selected measurement path. */
-function makeRig(kit, type) {
+function makeRig(kit, type, design) {
   const {
     T,
     root,
@@ -119,7 +119,8 @@ function makeRig(kit, type) {
   }
   bar(source, [0.085, 0.192, 0], [0.18, 0.192, 0], 0.013, alloy)
   mark('source', source, [-0.06, 0.31, 0], ref ? '参考系统' : '压力源', [-0.53, 0.924, -0.025], 0.49)
-  const assembly = transducer(kit, root)
+  const inline = design === 'gel'
+  const assembly = inline ? gelTransducer(kit, root) : transducer(kit, root)
   const centre = new T.Vector3(-0.058, 0.972, 0.122)
   const support = group(bench, 'Sliding support', [-0.058, top, 0.023])
   block(support, [0, 0.008, 0], [0.236, 0.016, 0.183], 0x97aebf, 0.007)
@@ -127,11 +128,19 @@ function makeRig(kit, type) {
   contact(support, [0, 0.001, 0], 0.32, 0.242)
   bar(support, [0, 0.023, 0], [0, 0.237, 0], 0.014, steel)
   const clamp = block(support, [0, 0.187, 0.019], [0.072, 0.075, 0.048], ink, 0.01)
-  mark('dome', assembly.lid, [0.014, 0.097, 0.014], '传压隔膜', [-0.058, 0.97, 0.122], 0.45)
   mark('valve', assembly.valve, [0, 0.075, 0], '三通', [-0.237, 0.97, 0.122], 0.32)
-  mark('pad', assembly.pad, [0, -0.112, 0.004], '感压组件', [-0.058, 0.97, 0.086], 0.46)
-  mark('cable', assembly.pad, [0.252, -0.105, -0.016], '信号电缆', [0.202, 0.865, 0.15], 0.52)
-  assembly.pad.userData.part = 'pad'
+  if (inline) {
+    mark('channel', assembly.channel, [0.018, 0.019, 0], '液路', [-0.058, 0.972, 0.122], 0.51)
+    mark('gel', assembly.gel, [-0.051, 0, 0], '绝缘凝胶', [-0.058, 0.933, 0.122], 0.349)
+    mark('die', assembly.die, [0.029, 0, 0], '硅膜片', [-0.058, 0.907, 0.122], 0.265)
+    mark('vent', assembly.vent, [0, -0.022, 0], '参考气口', [-0.058, 0.863, 0.122], 0.32)
+    mark('cable', assembly.cable, [0.045, 0, 0], '四线电缆', [0.134, 0.874, 0.061], 0.39)
+  } else {
+    mark('dome', assembly.lid, [0.014, 0.097, 0.014], '传压隔膜', [-0.058, 0.97, 0.122], 0.45)
+    mark('pad', assembly.pad, [0, -0.112, 0.004], '感压组件', [-0.058, 0.97, 0.086], 0.46)
+    mark('cable', assembly.pad, [0.252, -0.105, -0.016], '四线电缆', [0.202, 0.865, 0.15], 0.52)
+    assembly.pad.userData.part = 'pad'
+  }
   const liquid = group(bench, 'Liquid path', [0, 0, 0], 'liquid')
   const signal = group(bench, 'Signal link', [0, 0, 0], 'cable')
   const reference = group(bench, 'Reference branch', [0, 0, 0], 'source')
@@ -148,6 +157,7 @@ function makeRig(kit, type) {
       0x1399ae
     )
   }
+  let microscope
   let mode = 'bench',
     height = 0
   const heightGuide = group(bench, 'Height relative to reference port', [0, 0, 0])
@@ -175,11 +185,25 @@ function makeRig(kit, type) {
     table.visible = bench.visible = !close
     const pos = centre.clone()
     if (!close) pos.y += delta * 0.0034
+    const lookingAtChip = inline && view === 'chip'
+    if (lookingAtChip && !microscope) microscope = bridgeMicroscope(kit, root)
+    if (microscope) {
+      microscope.whole.visible = lookingAtChip
+      microscope.whole.position.set(pos.x, pos.y - 0.065, pos.z)
+    }
+    assembly.whole.visible = !lookingAtChip
     assembly.whole.position.copy(pos)
     assembly.whole.scale.setScalar(close ? 1 : 0.9)
     assembly.explode(view === 'explode' ? 1 : 0)
     clamp.position.y = pos.y - top - 0.018
-    for (const id in parts) parts[id].hidden = close && !['valve', 'dome', 'pad', 'cable'].includes(id)
+    for (const id in parts) {
+      const section = ['die', 'vent', 'gel'].includes(id)
+      parts[id].hidden =
+        lookingAtChip ||
+        (close && ['source', 'scope', 'monitor', 'jig'].includes(id)) ||
+        (section && view !== 'explode') ||
+        (inline && id === 'cable' && !close)
+    }
     if (close) return
     const y = pos.y
     clearLeads(liquid)
@@ -229,6 +253,10 @@ function makeRig(kit, type) {
       }
     }
   }
+  function setPressure(value) {
+    if (mode === 'chip') microscope?.update(value)
+    else assembly.deflect?.(value)
+  }
   function update(p, out) {
     if ((out.height || 0) !== height) layout(mode, out.height || 0)
     if (heightGuide.userData.delta !== out.height) {
@@ -238,6 +266,7 @@ function makeRig(kit, type) {
     assembly.handle.rotation.z = out.vent ? Math.PI / 2 : 0
     for (const [i, h] of lever.entries()) h.rotation.x = out.switches?.[i] ? -0.65 : 0.65
     const pressure = out.pressure ?? 100
+    setPressure(out.vent ? 0 : out.height !== undefined ? 100 + Physics.head(out.height) : pressure)
     const refP =
       out.height !== undefined
         ? 100
@@ -257,11 +286,12 @@ function makeRig(kit, type) {
   }
   // Move the trace and gauge together, sampling the same input as the 2D plot.
   function sample(p, out, t) {
-    if (mode !== 'bench') return
     if (t < 0) {
       update(p, out)
       return
     }
+    if (out.trace && !out.vent && out.graph.xUnit === 's') setPressure(out.trace(t * out.graph.span))
+    if (mode !== 'bench') return
     const graph = out.graph
     if (scope && graph.lines) {
       drawScope(scope.unit.userData.screen, graph, t)

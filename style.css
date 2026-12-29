@@ -344,7 +344,7 @@ nav button[aria-current='page']::after {
   display: grid;
   min-height: 0;
   min-width: 0;
-  grid-template-rows: minmax(192px, 1fr) auto auto clamp(165px, 23vh, 265px);
+  grid-template-rows: auto minmax(172px, 1fr) auto auto clamp(165px, 23vh, 265px);
 }
 #stage {
   position: relative;
@@ -984,7 +984,7 @@ nav button[aria-current='page']::after {
     padding: 18px 20px 30px;
   }
   #worktop {
-    grid-template-rows: clamp(290px, 52vw, 410px) auto auto 180px;
+    grid-template-rows: auto clamp(290px, 52vw, 410px) auto auto 180px;
   }
   #readout {
     padding: 10px 2px;

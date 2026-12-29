@@ -7,16 +7,32 @@ const partInfo = {
     '三通旋塞',
     '选择压力通路或大气参考通路。校零和正常测量的通路不同。转柄动画只表示状态变化，不代表某一型号的开关方向。'
   ],
+  channel: [
+    '一体式液路',
+    '这是一种外置一次性结构。蓝色液柱与下方的凝胶接触，压力经凝胶传给硅膜片。液体无须流过凝胶，流路和芯片也无须在使用现场拼装。左侧三通可改变液路的压力来源，右侧是冲洗端示意。'
+  ],
+  gel: [
+    '绝缘凝胶',
+    '浅绿色凝胶封住敏感元件和键合线，把液压传给硅膜片，同时把液体和芯片电路隔开。它随封装保留在原位。蓝箭头表示压力传递，芯片背面的空气另走参考孔。'
+  ],
+  die: [
+    '硅膜片与压敏电阻',
+    '硅膜片上下两侧分别感受液路压力和参考大气压。压差使膜片弯曲，表面的压敏电阻随应力改变，电桥两中点出现电位差。调节压力或播放第 01 课观察形变。位移经放大，金色弧线是键合线。'
+  ],
+  vent: [
+    '参考气口',
+    '橙色箭头指向膜片背面的气腔。气腔经基底小孔与大气相通，决定压力的参考端。液路侧通过三通通大气校零，两条路径互相隔开。气孔若堵塞，参考压力可能漂移。'
+  ],
   dome: [
     '传压隔膜',
     '透明流路把液压传给感压组件。检查接触面、密封和气泡。一次性一体式与可拆卸隔膜结构的试验边界可能不同。'
   ],
   pad: [
     '感压组件',
-    '白色组件与透明流路配合，圆形区域是压力传递界面。请切换到侧面观察导轨与圆面的位置。内部敏感结构按电阻桥举例，具体构造以器件资料为准。'
+    '白色组件接收透明流路隔膜传来的压力。正面观察金黄色圆形接触面，侧面看导轨。颜色只描述外观，不能确定材料或型号。CPJ840J6 是可拆式结构的资料示例。'
   ],
   cable: [
-    '信号电缆',
+    '四线电缆',
     '激励回路向传感器供能，差分信号回到仪器。另核对通气路径、接插件、引线定义与屏蔽，不以颜色推定引脚。'
   ],
   monitor: [
@@ -61,6 +77,7 @@ function createScene(onSelect) {
     kit,
     rig,
     kind,
+    inline,
     params,
     out,
     active = '',
@@ -73,15 +90,17 @@ function createScene(onSelect) {
     fitHeight,
     dirty = false
   let btns = {}
-  function mount(type, p, result) {
+  function mount(type, p, result, design) {
     params = p
     out = result
-    if (type !== kind) {
+    const key = type + '/' + design
+    inline = design === 'gel'
+    if (key !== kind) {
       if (release) release()
       kit?.detach(root)
       kit = createModelKit(root)
-      rig = makeRig(kit, type)
-      kind = type
+      rig = makeRig(kit, type, design)
+      kind = key
       release = EMCLab.lightLab(scene, false)
       btns = {}
       pins.replaceChildren()
@@ -115,6 +134,21 @@ function createScene(onSelect) {
       fitWidth = 0.82
       fitHeight = view === 'explode' ? 0.63 : 0.43
       aim.set(-0.044, 0.968, 0.072)
+      if (inline) {
+        const cut = view === 'explode'
+        fitWidth = cut ? 0.61 : 0.72
+        fitHeight = cut ? 0.352 : 0.381
+        yaw = cut ? -0.085 : -0.29
+        pitch = cut ? 0.075 : 0.36
+        aim.set(-0.048, 0.936, 0.12)
+        if (view === 'chip') {
+          fitWidth = 0.205
+          fitHeight = 0.193
+          yaw = -0.125
+          pitch = 1.2
+          aim.set(-0.058, 0.906, 0.122)
+        }
+      }
     }
     zoom = 1
     document
@@ -125,8 +159,10 @@ function createScene(onSelect) {
   function focus(id) {
     const part = rig.parts[id]
     if (!part) return
-    if (part.hidden) setView('bench')
-    if (['pad', 'dome', 'cable'].includes(id) && view !== 'explode') setView('explode')
+    if (view === 'chip' && id === 'valve') setView('sensor')
+    if (part.hidden && !['gel', 'die', 'vent', 'cable'].includes(id)) setView('bench')
+    if (['pad', 'dome', 'cable', 'channel', 'gel', 'die', 'vent'].includes(id) && view !== 'explode')
+      setView('explode')
     if (id === 'valve' && view === 'bench') setView('sensor')
     active = id
     if (view === 'bench') {
@@ -134,12 +170,18 @@ function createScene(onSelect) {
       if (['valve', 'dome'].includes(id)) aim.y += (out.height || 0) * 0.0034
     } else {
       part.object.getWorldPosition(aim)
-      if (id === 'cable') aim.add(new T.Vector3(0.205, -0.056, 0))
+      if (id === 'cable' && !inline) aim.add(new T.Vector3(0.205, -0.056, 0))
     }
     fitWidth = part.width
     fitHeight = part.width * 0.67
     yaw = id === 'cable' ? 0.4 : -0.145
     pitch = id === 'pad' ? 0.1 : 0.17
+    if (inline && ['gel', 'die', 'vent', 'channel'].includes(id)) {
+      yaw = 0
+      pitch = 0.045
+      if (id === 'channel') aim.y -= 0.034
+      if (id === 'vent') aim.y += 0.021
+    }
     zoom = 1
     draw()
   }
@@ -189,11 +231,20 @@ function createScene(onSelect) {
           y > h ||
           (active !== '' && id !== active)
         if (pin.hidden) continue
-        const below = id === 'pad' || id === 'cable'
+        const below = ['pad', 'cable', 'die', 'vent'].includes(id)
         let dx = 0,
           dy = below ? 31 : -32
         if (id === 'valve') dx = compact ? 0 : -15
         if (id === 'dome') dx = 18
+        if (id === 'gel') {
+          dx = compact ? -55 : -101
+          dy = 11
+        }
+        if (id === 'die') {
+          dx = compact ? 58 : 104
+          dy = 10
+        }
+        if (id === 'vent') dy = 37
         const half = pin.offsetWidth / 2
         const preferred = below ? 1 : -1
         const candidates = []
@@ -278,7 +329,9 @@ function createScene(onSelect) {
         o = o.parent
       }
       if (!o && part) {
-        onSelect(part === 'sensor' || part === 'liquid' ? 'dome' : part)
+        if (part === 'sensor' || part === 'liquid') part = inline ? 'channel' : 'dome'
+        if (part === 'cover') part = 'pad'
+        onSelect(part)
         break
       }
     }
@@ -355,13 +408,13 @@ function createScene(onSelect) {
 
 function fallbackScene(host, onSelect) {
   let view = 'bench',
-    type = 'bench'
+    type = 'bench',
+    inline = true
   function parts() {
     return [
       'source',
       'valve',
-      'dome',
-      'pad',
+      ...(inline ? ['channel', 'gel', 'die', 'vent'] : ['dome', 'pad']),
       'cable',
       type === 'jig' ? 'jig' : type === 'scope' ? 'scope' : 'monitor'
     ]
@@ -373,11 +426,12 @@ function fallbackScene(host, onSelect) {
         .map((id) => '<button data-part="' + id + '">' + partInfo[id][0] + '</button>')
         .join(' → ') +
       '</div>'
-    host.querySelectorAll('button').forEach((b) => (b.onclick = () => onSelect(b.dataset.part)))
+    // The shared document handler selects fallback buttons as well.
   }
   return {
-    mount(t) {
+    mount(t, p, out, design) {
       type = t
+      inline = design === 'gel'
       draw()
     },
     mode: () => view,

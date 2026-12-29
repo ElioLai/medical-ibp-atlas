@@ -54,19 +54,7 @@ function transducer(kit, parent) {
   collar(lid, 0.184, 0.209, 0.013, rim, 0.009)
   collar(lid, 0.209, 0.21, 0.006, 0x27668d)
   for (const s of [-1, 1]) block(lid, [0.126, s * 0.033, 0], [0.053, 0.015, 0.026], ice, 0.004)
-  // White three-way valve with a short vertical branch, ribbed locking collar and lever.
-  collar(valve, -0.074, 0.055, 0.018, ice)
-  collar(valve, -0.078, -0.044, 0.023, ice)
-  for (let i = 0; i < 7; i++) collar(valve, -0.079 + i * 0.005, -0.077 + i * 0.005, 0.024, ice)
-  bar(valve, [0, 0, 0], [0, 0.074, 0], 0.017, ice, 0.014, 32)
-  bar(valve, [0, 0.054, 0], [0, 0.079, 0], 0.02, ice, 0.02, 32)
-  bar(valve, [0, 0.079, 0], [0, 0.08, 0], 0.011, 0x58879d)
-  axis(valve, -0.028, 0.027, 0.03, ivory)
-  axis(valve, 0.026, 0.037, 0.023, 0xb4c9d9)
-  const handle = group(valve, 'Valve lever', [0, 0, 0.04])
-  block(handle, [0, 0.022, 0], [0.024, 0.082, 0.016], ivory, 0.005)
-  axis(handle, -0.004, 0.01, 0.017, ivory)
-  block(handle, [0, 0.05, 0.009], [0.005, 0.015, 0.002], 0x246399, 0.001)
+  const handle = stopcock(kit, valve, ice, ivory)
   // Mating reusable pad, cable relief and circular gold-coloured sensing surface.
   block(pad, [0, 0, -0.024], [0.146, 0.174, 0.045], ivory, 0.012)
   for (const sign of [-1, 1]) {
@@ -77,8 +65,13 @@ function transducer(kit, parent) {
   }
   axis(pad, -0.004, 0.011, 0.059, ivory)
   axis(pad, 0.011, 0.014, 0.047, 0xa6b7bd)
-  axis(pad, 0.014, 0.019, 0.041, 0xc7952e)
-  axis(pad, 0.019, 0.02, 0.037, 0xe5b94b)
+  const face = group(pad, 'Gold-coloured contact face', [0, 0, 0.014], 'cover')
+  // Colour and profile are visible. Neither the material nor the mechanism is inferred.
+  const satin = paint(0xe9b842, 0.43, 0.32)
+  axis(face, 0, 0.005, 0.041, 0xb37d25)
+  const crown = ball(face, [0, 0, 0.005], 0.04, satin)
+  crown.scale.z = 0.13
+  ring(face, 0, 0, 0.004, 0.0395, 0.0011, satin)
   ring(pad, 0, 0, 0.018, 0.043, 0.002, 0xfaf6e8)
   const relief = group(pad, 'Cable relief', [0.072, -0.055, -0.025], 'cable')
   collar(relief, 0, 0.085, 0.021, ivory, 0.012)
@@ -103,6 +96,7 @@ function transducer(kit, parent) {
     lid,
     valve,
     pad,
+    face,
     handle,
     bubble,
     shortLead,
@@ -112,4 +106,23 @@ function transducer(kit, parent) {
       handle.rotation.z = amount * 0.27
     }
   }
+}
+function stopcock(kit, valve, ice, ivory) {
+  const { bar, group, block } = kit
+  const collar = (obj, x0, x1, r, mat) => bar(obj, [x0, 0, 0], [x1, 0, 0], r, mat, r, 40)
+  const axis = (obj, z0, z1, r, mat) => bar(obj, [0, 0, z0], [0, 0, z1], r, mat, r, 56)
+  // White three-way valve with a short vertical branch, ribbed locking collar and lever.
+  collar(valve, -0.074, 0.055, 0.018, ice)
+  collar(valve, -0.078, -0.044, 0.023, ice)
+  for (let i = 0; i < 7; i++) collar(valve, -0.079 + i * 0.005, -0.077 + i * 0.005, 0.024, ice)
+  bar(valve, [0, 0, 0], [0, 0.074, 0], 0.017, ice, 0.014, 32)
+  bar(valve, [0, 0.054, 0], [0, 0.079, 0], 0.02, ice, 0.02, 32)
+  bar(valve, [0, 0.079, 0], [0, 0.08, 0], 0.011, 0x58879d)
+  axis(valve, -0.028, 0.027, 0.03, ivory)
+  axis(valve, 0.026, 0.037, 0.023, 0xb4c9d9)
+  const handle = group(valve, 'Valve lever', [0, 0, 0.04])
+  block(handle, [0, 0.022, 0], [0.024, 0.082, 0.016], ivory, 0.005)
+  axis(handle, -0.004, 0.01, 0.017, ivory)
+  block(handle, [0, 0.05, 0.009], [0.005, 0.015, 0.002], 0x246399, 0.001)
+  return handle
 }
