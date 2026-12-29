@@ -1,0 +1,518 @@
+const el = (id) => document.getElementById(id)
+const esc = (v) =>
+  String(v ?? '').replace(
+    /[&<>"']/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]
+  )
+const $$ = (s) => Array.from(document.querySelectorAll(s))
+const local = window.privateLibrary
+const storageKey = 'ibp-atlas-study-1'
+function readStudy() {
+  try {
+    return JSON.parse(localStorage.getItem(storageKey)) || {}
+  } catch {
+    return {}
+  }
+}
+const saved = readStudy()
+let lesson = lessons.find((l) => l.id === saved.lesson) || lessons[0]
+let level = [0, 1, 2, 3].includes(saved.level) ? saved.level : 0
+let answers = saved.answers || {},
+  currentTab = 'lab',
+  selectedPart = '',
+  result,
+  playing = false,
+  frame,
+  toastTimer
+const settings = Object.fromEntries(lessons.map((l) => [l.id, structuredClone(experiments[l.id].init)]))
+const params = () => settings[lesson.id]
+const experiment = () => experiments[lesson.id]
+const pad2 = (n) => String(n).padStart(2, '0')
+const scene = createScene(selectPart)
+const countRight = () => lessons.filter((l) => answers[l.id] === l.quiz[3]).length
+function saveStudy() {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify({ lesson: lesson.id, level, answers }))
+  } catch {}
+  el('progress').innerHTML =
+    '<i style="--portion:' +
+    (countRight() / lessons.length) * 100 +
+    '%"></i>已掌握 ' +
+    countRight() +
+    ' / ' +
+    lessons.length
+}
+function toast(msg) {
+  clearTimeout(toastTimer)
+  el('toast').textContent = msg
+  el('toast').hidden = false
+  toastTimer = setTimeout(() => (el('toast').hidden = true), 2900)
+}
+function modal(title, html, size = '') {
+  el('dialogBody').oninput = null
+  el('dialogTitle').textContent = title
+  el('dialog').className = size
+  el('dialogBody').innerHTML = html
+  el('dialogBody').scrollTop = 0
+  if (!el('dialog').open) el('dialog').showModal()
+}
+const closeModal = () => el('dialog').close()
+el('close').onclick = closeModal
+el('dialog').onclick = (e) => {
+  if (
+    e.target === el('dialog') &&
+    (e.clientX < el('dialog').getBoundingClientRect().left ||
+      e.clientX > el('dialog').getBoundingClientRect().right ||
+      e.clientY < el('dialog').getBoundingClientRect().top ||
+      e.clientY > el('dialog').getBoundingClientRect().bottom)
+  )
+    closeModal()
+}
+function route(tab, id = lesson.id) {
+  if (el('dialog').open) closeModal()
+  const hash = '#' + tab + '/' + id
+  if (hash === location.hash) showPage()
+  else location.hash = hash
+}
+function showPage() {
+  if (el('dialog').open) closeModal()
+  stopPlay()
+  const [name, id, focus] = location.hash.slice(1).split('/')
+  currentTab = ['lab', 'rules', 'map', 'search', 'quiz'].includes(name) ? name : 'lab'
+  const nextLesson = lessons.find((l) => l.id === id)
+  if (nextLesson && nextLesson !== lesson) {
+    lesson = nextLesson
+    level = 0
+    ruleFilter = '关联本课'
+    mapKey = ''
+  }
+  document.title =
+    (currentTab === 'lab'
+      ? lesson.title
+      : document.querySelector('[data-tab="' + currentTab + '"]').textContent) + ' · IBP Atlas'
+  $$('[data-tab]').forEach((b) =>
+    b.setAttribute('aria-current', b.dataset.tab === currentTab ? 'page' : 'false')
+  )
+  el('lab').hidden = currentTab !== 'lab'
+  el('reference').hidden = currentTab === 'lab'
+  el('workspace').classList.remove('open')
+  el('stage').classList.remove('full')
+  if (currentTab === 'lab') {
+    mountLesson()
+    if (scene.parts().includes(focus)) selectPart(focus)
+  } else {
+    el('reference').replaceChildren()
+    if (currentTab === 'rules') rulesPage()
+    if (currentTab === 'map') mapPage()
+    if (currentTab === 'search') searchPage()
+    if (currentTab === 'quiz') quizPage()
+  }
+  saveStudy()
+  window.scrollTo(0, 0)
+}
+function menu() {
+  el('menu').innerHTML =
+    groups
+      .map(
+        (group, n) =>
+          '<h3>' +
+          group +
+          '</h3>' +
+          lessons
+            .map((l, i) =>
+              l.group === n
+                ? '<button data-lab="' +
+                  l.id +
+                  '" class="' +
+                  (lesson === l ? 'selected' : '') +
+                  '"><span>' +
+                  pad2(i + 1) +
+                  '</span>' +
+                  l.title +
+                  (answers[l.id] === l.quiz[3] ? '<i>✓</i>' : '') +
+                  '</button>'
+                : ''
+            )
+            .join('')
+      )
+      .join('') +
+    '<div class="menuNote">仅用于非临床台架培训。模拟值不作为检测结果。<br>正式判定请核对适用版本与原文。</div>'
+}
+function mountLesson() {
+  const index = lessons.indexOf(lesson)
+  menu()
+  el('heading').textContent = lesson.title
+  el('number').textContent = pad2(index + 1)
+  el('basis').textContent = [
+    '测量链',
+    'YY 0781—2025',
+    'YY 9706.234—2021',
+    lesson.id === 'safety' || lesson.id === 'emc' ? '组合验证' : 'YY 9706.234—2021'
+  ][lesson.group]
+  el('next').textContent = index === lessons.length - 1 ? '综合练习 →' : '下一课 →'
+  el('summary').textContent = lesson.aim
+  selectedPart = ''
+  el('sceneNote').textContent = '三维示意 · 传感器已放大'
+  result = experiment().calc(params())
+  scene.mount(lesson.rig, params(), result)
+  el('partList').innerHTML = scene
+    .parts()
+    .sort((a, b) => Object.keys(partInfo).indexOf(a) - Object.keys(partInfo).indexOf(b))
+    .map(
+      (id) => '<button data-part="' + id + '">' + (id === 'source' ? '压力源' : partInfo[id][0]) + '</button>'
+    )
+    .join('')
+  el('citations').innerHTML = compareBtn(lesson.refs, 'data-pair-lesson="1"') + lesson.refs.map(cite).join('')
+  el('modelGuide').hidden = !scene.webgl
+  el('guide').scrollTop = 0
+  renderText()
+  buildControls()
+  refresh()
+  const item = el('menu').querySelector('.selected')
+  if (
+    item.offsetTop + item.offsetHeight > el('menu').clientHeight + el('menu').scrollTop ||
+    item.offsetTop < el('menu').scrollTop
+  )
+    el('menu').scrollTop = item.offsetTop - 80
+  if (!scene.webgl) for (const id of ['viewSwitch', 'viewTools', 'zoomTools']) el(id).hidden = true
+}
+function renderText() {
+  $$('#depth button').forEach((b, i) => b.setAttribute('aria-pressed', i === level))
+  el('lessonText').innerHTML = '<strong>' + esc(lesson.aim) + '</strong>' + esc(lesson.levels[level])
+  el('partCard').hidden = !selectedPart
+  $$('#partList button').forEach((b) => b.classList.toggle('chosen', b.dataset.part === selectedPart))
+  if (selectedPart) {
+    const [name, body] = partInfo[selectedPart]
+    el('partCard').innerHTML =
+      '<div class="row"><b>' +
+      name +
+      '</b><button id="unfocus">返回全景</button></div><p>' +
+      body +
+      '</p><div class="modelViews"><button data-view="sensor">装配全图</button><button data-view="explode">拆解全图</button></div>'
+    el('unfocus').onclick = () => setView('bench')
+  }
+}
+function selectPart(id) {
+  if (!partInfo[id]) return
+  stopPlay()
+  selectedPart = id
+  scene.focus(id)
+  renderText()
+  if (innerWidth > 800) el('guide').scrollTop = 0
+  if (!scene.webgl) return
+  const isSensor = ['valve', 'dome', 'pad', 'cable'].includes(id)
+  const views = isSensor
+    ? [
+        ['front', '正面'],
+        ['side', '侧面'],
+        ['back', '背面']
+      ]
+    : [
+        ['front', '正面'],
+        ['angle', '斜视'],
+        ['top', '俯视']
+      ]
+  const order = $$('#partList button').map((b) => b.dataset.part)
+  const next = order[(order.indexOf(id) + 1) % order.length]
+  el('sceneNote').innerHTML =
+    views
+      .map(([key, label]) => '<button data-angle="' + key + '" aria-pressed="false">' + label + '</button>')
+      .join('') +
+    '<button data-part="' +
+    next +
+    '" title="查看' +
+    partInfo[next][0] +
+    '">下一件 →</button>'
+}
+function setView(mode) {
+  stopPlay()
+  selectedPart = ''
+  scene.setView(mode)
+  el('sceneNote').textContent =
+    mode === 'bench' ? '三维示意 · 传感器已放大' : '三维结构示意 · 拖动旋转，滚轮缩放'
+  renderText()
+}
+function buildControls() {
+  const p = params()
+  el('controls').innerHTML = experiment()
+    .controls(p)
+    .map((c) => {
+      if (c.action) return '<button class="extra" data-action="' + c.action + '">' + c.title + '</button>'
+      if (c.options)
+        return (
+          '<div><span class="controlName">' +
+          c.title +
+          '</span><div class="seg" role="group" aria-label="' +
+          c.title +
+          '">' +
+          c.options
+            .map(
+              (v, i) =>
+                '<button aria-pressed="' +
+                (p[c.key] === i) +
+                '" data-key="' +
+                c.key +
+                '" data-opt="' +
+                i +
+                '">' +
+                v +
+                '</button>'
+            )
+            .join('') +
+          '</div></div>'
+        )
+      return (
+        '<div><div class="row"><label for="slider-' +
+        c.key +
+        '">' +
+        c.title +
+        '</label><output id="out-' +
+        c.key +
+        '">' +
+        p[c.key] +
+        ' ' +
+        c.unit +
+        '</output></div><input type="range" id="slider-' +
+        c.key +
+        '" data-key="' +
+        c.key +
+        '" data-unit="' +
+        c.unit +
+        '" min="' +
+        c.min +
+        '" max="' +
+        c.max +
+        '" step="' +
+        c.step +
+        '" value="' +
+        p[c.key] +
+        '"></div>'
+      )
+    })
+    .join('')
+  const zero = document.querySelector('[data-action=zero]')
+  if (zero) zero.disabled = !p.vent
+  if (el('slider-back') && p.rows[8]?.[1] != null) {
+    el('slider-back').disabled = true
+    el('out-back').textContent = '已手填，模拟停用'
+  }
+}
+function refresh() {
+  const p = params()
+  result = experiment().calc(p)
+  el('readout').innerHTML = result.values
+    .map(([k, v]) => '<div><small>' + esc(k) + '</small><b>' + esc(v) + '</b></div>')
+    .join('')
+  el('hint').classList.toggle('warn', !!result.warn)
+  el('hint').textContent = result.hint
+  graphLayout(result.graph)
+  scene.update(p, result)
+  el('play').disabled = !!result.graph.empty
+  el('summary').textContent = lesson.aim
+}
+el('controls').oninput = (e) => {
+  const s = e.target
+  if (s.type !== 'range') return
+  stopPlay()
+  const key = s.dataset.key,
+    p = params()
+  p[key] = Number(s.value)
+  if (key === 'fn' || key === 'd') {
+    p.preset = -1
+    $$('[data-key="preset"]').forEach((b) => b.setAttribute('aria-pressed', 'false'))
+  }
+  el('out-' + key).textContent = p[key] + ' ' + s.dataset.unit
+  refresh()
+}
+el('controls').onclick = (e) => {
+  const b = e.target.closest('button')
+  if (!b) return
+  stopPlay()
+  const p = params()
+  if (b.dataset.action === 'table') return pointTable()
+  if (b.dataset.action === 'bridge') return bridgeDialog()
+  if (b.dataset.action === 'formula') return formula()
+  if (b.dataset.action === 'zero' && p.vent) {
+    p.zero = p.offset
+    p.done = true
+  }
+  if (b.dataset.opt !== undefined) {
+    const key = b.dataset.key
+    p[key] = Number(b.dataset.opt)
+    if (key === 'preset') [p.fn, p.d] = presets[p.preset]
+    if (key === 'event' && lesson.id === 'alarm') p.priority = p.event === 2 ? 2 : 1
+  }
+  buildControls()
+  refresh()
+}
+let playProgress = 0
+function stopPlay(pause = false) {
+  const hadProgress = playing || playProgress > 0
+  playing = false
+  cancelAnimationFrame(frame)
+  if (pause) {
+    el('play').textContent = '▶ 继续'
+    return
+  }
+  if (hadProgress) scene.sample(-1)
+  playProgress = 0
+  playCursor(-1)
+  el('play').textContent = '▶ 演示'
+  el('summary').textContent = lesson.aim
+  $$('#graph .steps span').forEach((s) => (s.style.outline = ''))
+}
+function play() {
+  if (playing) {
+    stopPlay(true)
+    return
+  }
+  if (el('graphRead')) el('graphRead').hidden = true
+  playing = true
+  el('play').textContent = 'Ⅱ 暂停'
+  let last = performance.now(),
+    lastIndex = -1,
+    lastFrame = -Infinity
+  function tick(t) {
+    if (!playing) return
+    playProgress = Math.min(1, playProgress + ((t - last) * Number(el('speed').value)) / 7500)
+    const progress = playProgress
+    last = t
+    const g = result.graph
+    if ((g.xUnit === 's' || g.timeline || lesson.id === 'step') && t - lastFrame >= 50) {
+      scene.sample(progress)
+      lastFrame = t
+    }
+    if (g.steps) {
+      const index = Math.min(g.steps.length - 1, Math.floor(progress * g.steps.length))
+      $$('#graph .steps span').forEach((s, i) => (s.style.outline = i === index ? '2px solid #1676dc' : ''))
+      el('summary').textContent = index + 1 + ' / ' + g.steps.length + '　' + g.steps[index]
+    } else if (g.timeline) {
+      const at = progress * (Math.max(g.timeline[2], g.timeline[0] + g.timeline[1]) + 1)
+      el('summary').textContent =
+        num(at) +
+        ' s · ' +
+        (at < g.timeline[0]
+          ? '等待报警状态成立'
+          : at < g.timeline[0] + g.timeline[1]
+            ? '报警信号产生延迟'
+            : '报警信号已产生')
+    } else if (['accuracy', 'system'].includes(lesson.id)) {
+      const index = Math.min(g.span, Math.floor(progress * (g.span + 1)))
+      if (index !== lastIndex) {
+        params().point = index + 1
+        buildControls()
+        refresh()
+        lastIndex = index
+      }
+      el('summary').textContent = '正在读取第 ' + (index + 1) + ' 点 · ' + result.values[0][1]
+    } else {
+      playCursor(progress)
+      if (el('graph').labels) el('summary').textContent = el('graph').labels(progress)
+    }
+    if (progress < 1) frame = requestAnimationFrame(tick)
+    else stopPlay()
+  }
+  frame = requestAnimationFrame(tick)
+}
+el('play').onclick = play
+el('catalog').onclick = () => el('workspace').classList.toggle(innerWidth <= 1050 ? 'open' : 'closed')
+el('brand').onclick = () => route('lab')
+el('reset').onclick = () => {
+  stopPlay()
+  function reset() {
+    settings[lesson.id] = structuredClone(experiment().init)
+    mountLesson()
+  }
+  if (lesson.id === 'accuracy' && Object.keys(params().rows).length) {
+    modal(
+      '重置本课练习',
+      '<p>此操作会清除 15 点表格中的手填数值。可先导出当前练习。</p><div class="links"><button id="backupPoints">导出 CSV</button><button id="discardPoints">确认重置</button></div>'
+    )
+    el('backupPoints').onclick = () => sensorCSV(params())
+    el('discardPoints').onclick = () => {
+      closeModal()
+      reset()
+    }
+  } else reset()
+}
+el('next').onclick = () => {
+  const l = lessons[lessons.indexOf(lesson) + 1]
+  l ? route('lab', l.id) : route('quiz')
+}
+el('jump').onclick = () => {
+  ruleFilter = '关联本课'
+  route('rules')
+}
+el('progress').onclick = () => route('quiz')
+el('record').onclick = () => {
+  stopPlay()
+  recordDialog()
+}
+el('caseBtn').onclick = () => {
+  stopPlay()
+  quickQuiz()
+}
+el('investigate').onclick = () => showCase()
+el('modelGuide').onclick = () => selectPart('source')
+el('help').onclick = () => {
+  stopPlay()
+  helpDialog()
+}
+el('smaller').onclick = () => scene.scale(0.84)
+el('larger').onclick = () => scene.scale(1.2)
+el('overhead').onclick = () => scene.top()
+el('home').onclick = () => setView(scene.mode())
+el('labels').onclick = () => el('labels').setAttribute('aria-pressed', scene.labels())
+el('expand').onclick = () => {
+  const full = el('stage').classList.toggle('full')
+  el('expand').setAttribute('aria-label', full ? '还原场景' : '放大场景')
+  el('expand').title = full ? '还原场景' : '放大场景'
+}
+document.addEventListener('keydown', (e) => {
+  if (el('dialog').open) return
+  if (e.key === 'Escape') {
+    el('stage').classList.remove('full')
+    el('workspace').classList.remove('open')
+  }
+  if (e.key === '/' && !e.target.matches('input,textarea,select')) {
+    e.preventDefault()
+    route('search')
+  }
+})
+$$('#depth button').forEach(
+  (b, i) =>
+    (b.onclick = () => {
+      level = i
+      renderText()
+      saveStudy()
+    })
+)
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button')
+  if (!e.target.closest('#menu,#catalog')) el('workspace').classList.remove('open')
+  if (!b) return
+  const d = b.dataset
+  if (d.tab) route(d.tab)
+  if (d.lab) route('lab', d.lab)
+  if (d.view) setView(d.view)
+  if (d.part) selectPart(d.part)
+  if (d.doc) {
+    stopPlay()
+    openDoc(d.doc, Number(d.page) || 1)
+  }
+  if (d.angle) {
+    scene.angle(d.angle)
+    $$('#sceneNote [data-angle]').forEach((item) => item.setAttribute('aria-pressed', item === b))
+  }
+  if (d.case !== undefined) showCase(Number(d.case))
+  if (d.pairLesson) {
+    stopPlay()
+    pairReader(lesson.refs)
+  }
+  if (d.pairRule !== undefined) pairReader(comparisons[Number(d.pairRule)].cells)
+})
+new ResizeObserver(() => {
+  if (currentTab === 'lab' && result) graphLayout(result.graph)
+}).observe(el('graph'))
+window.addEventListener('hashchange', showPage)
+showPage()

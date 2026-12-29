@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IBP Atlas · 有创血压实验室</title>
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="有创血压的传感器、测量链与监护设备交互培训。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23075fc6'/%3E%3Cpath d='M3 20 Q8 20 9 10 Q11 3 14 14 L16 18 L19 14 Q20 21 29 20' fill='none' stroke='white' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="library.css">
+</head>
+<body>
+<header>
+ <button id="brand" title="返回当前实验">
+  <svg width="39" height="39" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#0964cd"/><path d="M4 25 C9 25 10 24 12 12 S17 15 19 19 L21 22 Q23 17 25 20 Q27 25 36 25" fill="none" stroke="#fff" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <strong>IBP Atlas</strong><span>有创血压</span>
+ </button>
+ <nav aria-label="主导航">
+  <button data-tab="lab">互动实验室</button>
+  <button data-tab="rules">规则对照</button>
+  <button data-tab="map">标准全景</button>
+  <button data-tab="search">资料检索</button>
+  <button data-tab="quiz">随堂练习</button>
+ </nav>
+ <div class="tools"><button id="progress" title="学习进度"></button><button id="help" aria-label="使用说明" title="使用说明">?</button></div>
+</header>
+<main id="lab">
+ <div class="toolbar">
+  <button id="catalog" aria-controls="menu"><span aria-hidden="true">☰</span> 实验目录</button>
+  <div class="lessonHead"><span id="number"></span><h1 id="heading"></h1><span id="basis"></span></div>
+  <div class="rightTools"><button id="modelGuide">模型导览</button><button id="reset">↺ 重置实验</button></div>
+ </div>
+ <div id="workspace">
+  <aside id="menu" aria-label="实验目录"></aside>
+  <article id="worktop">
+   <div id="stage">
+    <div id="world"></div><div id="pins"></div>
+    <div id="viewSwitch" class="seg">
+     <button data-view="bench">实验台</button><button data-view="sensor">传感器</button><button data-view="explode">拆解</button>
+    </div>
+    <div id="viewTools">
+     <button id="labels" aria-pressed="true">标注</button><button id="overhead">俯视</button><button id="home">复位</button><button id="expand" aria-label="放大场景" title="放大场景">⛶</button>
+    </div>
+    <span id="sceneNote">三维示意 · 传感器已放大</span>
+    <div id="zoomTools"><button id="smaller" aria-label="缩小">−</button><button id="larger" aria-label="放大">+</button></div>
+   </div>
+   <div id="partList"></div>
+   <section id="readout" aria-label="实验读数"></section>
+   <section id="chartBox">
+    <div class="row"><b id="plotTitle"></b><div id="legend"></div></div>
+    <div id="graph"></div>
+   </section>
+  </article>
+  <aside id="guide">
+   <div class="row"><h2>实验讲解</h2><div class="links"><button id="investigate">故障推演</button><button id="caseBtn">本课自测 ↗</button></div></div>
+   <div class="seg" id="depth">
+    <button>L1 入门</button><button>L2 布置</button><button>L3 原理</button><button>L4 排查</button>
+   </div>
+   <div id="lessonText"></div>
+   <div id="partCard" hidden></div>
+   <section id="controlBox"><h3>实验参数</h3><div id="controls"></div><div id="hint" role="status"></div></section>
+   <section id="refs"><h3>条款与资料</h3><div id="citations"></div></section>
+  </aside>
+ </div>
+ <div class="bottom">
+  <button id="play" class="primary">▶ 演示</button>
+  <select id="speed" aria-label="演示速度"><option value="0.5">0.5×</option><option selected value="1">1×</option><option value="2">2×</option></select>
+  <span id="summary"></span>
+  <button id="record">记录练习</button><button id="jump">查看条款</button><button id="next">下一课 →</button>
+ </div>
+</main>
+<main id="reference" hidden></main>
+<dialog id="dialog"><div class="dialogHead"><h2 id="dialogTitle"></h2><button id="close" aria-label="关闭">×</button></div><div id="dialogBody"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<!-- PRIVATE_INDEX -->
+<script src="vendor/three.min.js"></script>
+<script src="vendor/emc-atlas.js"></script>
+<script src="models/kit.js"></script>
+<script src="models/instruments.js"></script>
+<script src="models/transducer.js"></script>
+<script src="models/bench.js"></script>
+<script src="scene.js"></script>
+<script src="courses.js"></script>
+<script src="math.js"></script>
+<script src="experiments.js"></script>
+<script src="charts.js"></script>
+<script src="rules.js"></script>
+<script src="library.js"></script>
+<script src="practice.js"></script>
+<script src="cases.js"></script>
+<script src="bridge.js"></script>
+<script src="compare.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
