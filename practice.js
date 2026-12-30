@@ -1,5 +1,14 @@
 const records = []
 const notes = {}
+const exportedRecords = new WeakSet()
+let exportedRows = '', pointDraft
+function hasPendingPractice() {
+  const unsaved = (p) => Object.keys(p.rows).length > 0 && JSON.stringify(p.rows) !== exportedRows
+  return records.some((r) => !exportedRecords.has(r)) ||
+    Object.values(notes).some((note) => Object.values(note).some((s) => s.trim())) ||
+    unsaved(settings.accuracy) ||
+    Boolean(el('dialog').open && el('applyTable') && pointDraft && unsaved(pointDraft))
+}
 function question(l) {
   const [prompt, choices, reason, correct] = l.quiz
   const pick = answers[l.id],
@@ -114,7 +123,7 @@ document.addEventListener('click', (e) => {
     window.scrollBy(0, document.querySelector('[data-qa="' + l.id + '"]').getBoundingClientRect().top - top)
   }
 })
-function csvFile(title, rows) {
+function csvFile(title, rows, onSaved) {
   const csv = rows
     .map((row) =>
       row
@@ -130,11 +139,14 @@ function csvFile(title, rows) {
   const a = document.createElement('a')
   a.href = url
   a.download = title + '.csv'
+  if (window.trackCsv) window.trackCsv(url, onSaved)
   a.click()
+  if (!window.trackCsv) onSaved?.()
   setTimeout(() => URL.revokeObjectURL(url), 2000)
 }
 function sensorCSV(p) {
   const rows = Physics.sensorRows(p)
+  const snapshot = JSON.stringify(p.rows)
   csvFile('IBP-15点教学练习', [
     ['教学练习，非检测结果', 'YY 0781—2025', '5.3.3.6', 'Sn (μV/V/mmHg)', p.sn, 'Vexc (V)', p.exc],
     [
@@ -159,11 +171,13 @@ function sensorCSV(p) {
       r.status,
       [0, 1].map((k) => (p.rows?.[i]?.[k] != null ? '手填' : '模拟')).join('/')
     ])
-  ])
+  ], () => { exportedRows = snapshot })
 }
 function pointTable() {
   const p = params()
   const draft = structuredClone(p)
+  pointDraft = draft
+  el('dialog').addEventListener('close', () => { pointDraft = null }, { once: true })
   modal(
     '15 点准确性 · 逐点练习',
     '<p>参考压力用 mmHg，微伏输出用 μV。首点是所有输出的共同零位。蓝色底纹标出手填项，其余为模拟。应用前可关闭本窗口放弃修改。</p>' +
@@ -266,6 +280,7 @@ function pointTable() {
   }
   el('applyTable').onclick = () => {
     Object.assign(p, draft)
+    persistStudy()
     buildControls()
     refresh()
     closeModal()
@@ -372,11 +387,13 @@ function recordDialog() {
       delete notes[id]
       render()
     }
-    el('exportRec').onclick = () =>
+    el('exportRec').onclick = () => {
+      const snapshot = records.slice()
       csvFile('IBP-实验记录练习', [
         ['时间', '实验', '参数', '模拟值', '手填参考', '手填观察', '备注', '教学提示', '资料定位', '用途'],
-        ...records
-      ])
+        ...snapshot
+      ], () => snapshot.forEach((r) => exportedRecords.add(r)))
+    }
     $$('[data-remove]').forEach(
       (b) =>
         (b.onclick = () => {
@@ -400,7 +417,7 @@ function helpDialog() {
         ? '按 / 打开资料检索。可输入条号、连续词或空格分隔的多个词。检索包括标题、章节标签和可提取文字。读原页时可用左右方向键翻页。OCR 可能误识，数字和公式以页图为准。'
         : '教学版可搜索课程、案例和规则，原文请按条款和页码在授权版本中查阅。') +
       '</p>' +
-      '<h3>练习与范围</h3><p>课程、讲解层级与自测进度自动保存在本浏览器。实验参数和记录仅在当前页面有效。仅限非临床培训，不能替代标准、说明书或经批准的试验方法。</p>' +
+      '<h3>练习与范围</h3><p>当前课程、讲解层级、自测、实验参数和演示偏好自动保存在本机。手填读数、逐点表中的手填项和备注只在本次打开期间有效，关闭或刷新前请导出 CSV。仅限非临床培训，不能替代标准、说明书或经批准的试验方法。</p>' +
       '<p class="subtle">监护仪、示波器、试验台和材质复用 Medical Alarm Atlas 与 Medical EMC Atlas。三维引擎为 Three.js。相应许可见文件内版权声明及 vendor 目录。</p>' +
       (local ? '<div class="links">' + cite(['jig', 1, '工装电路']) + '</div>' : '')
   )

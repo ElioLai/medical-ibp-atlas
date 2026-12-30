@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>IBP Atlas · 有创血压实验室</title>
 <meta name="theme-color" content="#ffffff">
@@ -10666,7 +10667,7 @@ function mapPage() {
 
 </script>
 <script>
-const folder = '有创压 Atlas 本机资料/原页/'
+const folder = document.querySelector('script[data-pages]')?.dataset.pages || ''
 const docURLs = {
   tube: 'https://std.samr.gov.cn/hb/search/stdHBDetailedCNF?id=8B1827F1F775BB19E05397BE0A0AB44A',
   s: 'https://std.samr.gov.cn/hb/search/stdHBDetailed?id=41516D3BB21E1C3AE06397BE0A0A3FB7',
@@ -11191,6 +11192,15 @@ function searchPage() {
 <script>
 const records = []
 const notes = {}
+const exportedRecords = new WeakSet()
+let exportedRows = '', pointDraft
+function hasPendingPractice() {
+  const unsaved = (p) => Object.keys(p.rows).length > 0 && JSON.stringify(p.rows) !== exportedRows
+  return records.some((r) => !exportedRecords.has(r)) ||
+    Object.values(notes).some((note) => Object.values(note).some((s) => s.trim())) ||
+    unsaved(settings.accuracy) ||
+    Boolean(el('dialog').open && el('applyTable') && pointDraft && unsaved(pointDraft))
+}
 function question(l) {
   const [prompt, choices, reason, correct] = l.quiz
   const pick = answers[l.id],
@@ -11305,7 +11315,7 @@ document.addEventListener('click', (e) => {
     window.scrollBy(0, document.querySelector('[data-qa="' + l.id + '"]').getBoundingClientRect().top - top)
   }
 })
-function csvFile(title, rows) {
+function csvFile(title, rows, onSaved) {
   const csv = rows
     .map((row) =>
       row
@@ -11321,11 +11331,14 @@ function csvFile(title, rows) {
   const a = document.createElement('a')
   a.href = url
   a.download = title + '.csv'
+  if (window.trackCsv) window.trackCsv(url, onSaved)
   a.click()
+  if (!window.trackCsv) onSaved?.()
   setTimeout(() => URL.revokeObjectURL(url), 2000)
 }
 function sensorCSV(p) {
   const rows = Physics.sensorRows(p)
+  const snapshot = JSON.stringify(p.rows)
   csvFile('IBP-15点教学练习', [
     ['教学练习，非检测结果', 'YY 0781—2025', '5.3.3.6', 'Sn (μV/V/mmHg)', p.sn, 'Vexc (V)', p.exc],
     [
@@ -11350,11 +11363,13 @@ function sensorCSV(p) {
       r.status,
       [0, 1].map((k) => (p.rows?.[i]?.[k] != null ? '手填' : '模拟')).join('/')
     ])
-  ])
+  ], () => { exportedRows = snapshot })
 }
 function pointTable() {
   const p = params()
   const draft = structuredClone(p)
+  pointDraft = draft
+  el('dialog').addEventListener('close', () => { pointDraft = null }, { once: true })
   modal(
     '15 点准确性 · 逐点练习',
     '<p>参考压力用 mmHg，微伏输出用 μV。首点是所有输出的共同零位。蓝色底纹标出手填项，其余为模拟。应用前可关闭本窗口放弃修改。</p>' +
@@ -11457,6 +11472,7 @@ function pointTable() {
   }
   el('applyTable').onclick = () => {
     Object.assign(p, draft)
+    persistStudy()
     buildControls()
     refresh()
     closeModal()
@@ -11563,11 +11579,13 @@ function recordDialog() {
       delete notes[id]
       render()
     }
-    el('exportRec').onclick = () =>
+    el('exportRec').onclick = () => {
+      const snapshot = records.slice()
       csvFile('IBP-实验记录练习', [
         ['时间', '实验', '参数', '模拟值', '手填参考', '手填观察', '备注', '教学提示', '资料定位', '用途'],
-        ...records
-      ])
+        ...snapshot
+      ], () => snapshot.forEach((r) => exportedRecords.add(r)))
+    }
     $$('[data-remove]').forEach(
       (b) =>
         (b.onclick = () => {
@@ -11591,7 +11609,7 @@ function helpDialog() {
         ? '按 / 打开资料检索。可输入条号、连续词或空格分隔的多个词。检索包括标题、章节标签和可提取文字。读原页时可用左右方向键翻页。OCR 可能误识，数字和公式以页图为准。'
         : '教学版可搜索课程、案例和规则，原文请按条款和页码在授权版本中查阅。') +
       '</p>' +
-      '<h3>练习与范围</h3><p>课程、讲解层级与自测进度自动保存在本浏览器。实验参数和记录仅在当前页面有效。仅限非临床培训，不能替代标准、说明书或经批准的试验方法。</p>' +
+      '<h3>练习与范围</h3><p>当前课程、讲解层级、自测、实验参数和演示偏好自动保存在本机。手填读数、逐点表中的手填项和备注只在本次打开期间有效，关闭或刷新前请导出 CSV。仅限非临床培训，不能替代标准、说明书或经批准的试验方法。</p>' +
       '<p class="subtle">监护仪、示波器、试验台和材质复用 Medical Alarm Atlas 与 Medical EMC Atlas。三维引擎为 Three.js。相应许可见文件内版权声明及 vendor 目录。</p>' +
       (local ? '<div class="links">' + cite(['jig', 1, '工装电路']) + '</div>' : '')
   )
@@ -13868,26 +13886,98 @@ function readStudy() {
   }
 }
 const saved = readStudy()
-let design = 'gel'
+let design = saved.design === 'split' ? 'split' : 'gel'
 let lesson = lessons.find((l) => l.id === saved.lesson) || lessons[0]
 let level = [0, 1, 2, 3].includes(saved.level) ? saved.level : 0
-let answers = saved.answers || {},
+let answers = {},
   currentTab = 'lab',
   selectedPart = '',
   result,
   playing = false,
   frame,
   toastTimer
-const settings = Object.fromEntries(lessons.map((l) => [l.id, structuredClone(experiments[l.id].init)]))
+for (const { id, quiz } of lessons) {
+  const choice = saved.answers?.[id]
+  if (Number.isInteger(choice) && choice >= 0 && choice < quiz[1].length) answers[id] = choice
+}
+
+// Reuse the controls as the schema. Old or damaged preferences must not select
+// a missing apparatus, an out-of-range pressure or an invalid table index.
+function restoreSettings(id) {
+  const { init, controls } = experiments[id]
+  const p = structuredClone(init)
+  const prior = saved.settings?.[id]
+  if (!prior || typeof prior !== 'object') return p
+  for (const [, , entry] of stationRoutes[id] || []) {
+    const key = Object.hasOwn(entry, 'test') ? 'test' : 'event'
+    if (entry[key] === prior[key]) p[key] = prior[key]
+  }
+  const restore = ({ key, min, max, step, options }) => {
+    const v = prior[key]
+    if (!key || !Number.isFinite(v)) return
+    if (options) {
+      if (Number.isInteger(v) && v >= 0 && v < options.length) p[key] = v
+    } else if (v >= min && v <= max) {
+      const index = (v - min) / step
+      if (Math.abs(index - Math.round(index)) < 1e-7) p[key] = v
+    }
+  }
+  // Some selectors change the range or reveal another set of controls.
+  const variants = stationRoutes[id]?.map(([, , entry]) => ({ ...init, ...entry })) || [init]
+  for (const variant of variants) {
+    for (const { key, options } of controls(variant)) {
+      if (options) options.forEach((_, i) => controls({ ...variant, [key]: i }).forEach(restore))
+    }
+  }
+  controls(p).forEach(restore)
+  if (id === 'chain' && !p.steady) p.pressure = Math.max(30, Math.min(260, p.pressure))
+  if (id === 'damping' && prior.preset === -1) p.preset = -1
+  if (id === 'level' && prior.done === true && Number.isFinite(prior.zero) && Math.abs(prior.zero) <= 10) {
+    p.zero = prior.zero
+    p.done = true
+  }
+  if (id === 'accuracy') {
+    for (const [key, min, max] of [['sn', 0.01, 500], ['hi', 300, 3000], ['lo', -399, -30]]) {
+      const v = prior[key]
+      if (Number.isFinite(v) && v >= min && v <= max) p[key] = v
+    }
+    if ([4, 6, 8].includes(prior.exc)) p.exc = prior.exc
+  }
+  return p
+}
+const settings = Object.fromEntries(lessons.map(({ id }) => [id, restoreSettings(id)]))
 const params = () => settings[lesson.id]
 const experiment = () => experiments[lesson.id]
 const pad2 = (n) => String(n).padStart(2, '0')
 const scene = createScene(selectPart)
 const countRight = () => lessons.filter((l) => answers[l.id] === l.quiz[3]).length
-function saveStudy() {
+if (['0.5', '1', '2'].includes(saved.speed)) el('speed').value = saved.speed
+if (saved.labels === false && scene.webgl) el('labels').setAttribute('aria-pressed', scene.labels())
+if (saved.closed === true) el('workspace').classList.add('closed')
+
+function persistStudy() {
+  // Persist only scalar lesson controls. Never serialize the 15 hand-entered
+  // readings, observation forms, CSV data or a copy of the document.
+  const preferences = {}
+  for (const { id } of lessons) {
+    const values = settings[id]
+    preferences[id] = {}
+    for (const key of Object.keys(experiments[id].init)) {
+      if (Number.isFinite(values[key]) || typeof values[key] === 'boolean') preferences[id][key] = values[key]
+    }
+  }
   try {
-    localStorage.setItem(storageKey, JSON.stringify({ lesson: lesson.id, level, answers }))
-  } catch {}
+    localStorage.setItem(storageKey, JSON.stringify({
+      lesson: lesson.id, level, answers, design, settings: preferences,
+      speed: el('speed').value, labels: el('labels').getAttribute('aria-pressed') === 'true',
+      closed: el('workspace').classList.contains('closed')
+    }))
+  } catch {
+    el('progress').title = '本地存储不可用，本次进度仅在当前页面有效'
+  }
+}
+function saveStudy() {
+  persistStudy()
   el('progress').innerHTML =
     '<i style="--portion:' +
     (countRight() / lessons.length) * 100 +
@@ -14234,6 +14324,7 @@ el('controls').oninput = (e) => {
   }
   el('out-' + key).textContent = p[key] + ' ' + s.dataset.unit
   refresh()
+  persistStudy()
 }
 el('controls').onclick = (e) => {
   const b = e.target.closest('button')
@@ -14260,6 +14351,7 @@ el('controls').onclick = (e) => {
   }
   buildControls()
   refresh()
+  persistStudy()
 }
 let playProgress = 0
 function stopPlay(pause = false) {
@@ -14353,6 +14445,7 @@ el('trialBar').onclick = (e) => {
   openStation(lesson.id, b.dataset.station)
   history.replaceState(null, '', stationPermalink(experiment().calc(params()).trial, params()))
   mountLesson()
+  persistStudy()
 }
 el('graph').addEventListener('input', (e) => {
   if (e.target.id === 'stationScrub') seekStation(Number(e.target.value) / 1000)
@@ -14361,7 +14454,11 @@ el('graph').addEventListener('click', (e) => {
   const b = e.target.closest('[data-phase]')
   if (b && result.trial) seekStation(stationStep(result.trial, Number(b.dataset.phase)))
 })
-el('catalog').onclick = () => el('workspace').classList.toggle(innerWidth <= 1050 ? 'open' : 'closed')
+el('catalog').onclick = () => {
+  el('workspace').classList.toggle(innerWidth <= 1050 ? 'open' : 'closed')
+  persistStudy()
+}
+el('speed').onchange = persistStudy
 el('brand').onclick = () => route('lab')
 el('reset').onclick = () => {
   stopPlay()
@@ -14372,6 +14469,7 @@ el('reset').onclick = () => {
       history.replaceState(null, '', stationPermalink(result.trial, params()))
     }
     mountLesson()
+    persistStudy()
   }
   if (lesson.id === 'accuracy' && Object.keys(params().rows).length) {
     modal(
@@ -14412,7 +14510,10 @@ el('smaller').onclick = () => scene.scale(0.84)
 el('larger').onclick = () => scene.scale(1.2)
 el('overhead').onclick = () => scene.top()
 el('home').onclick = () => setView(scene.mode())
-el('labels').onclick = () => el('labels').setAttribute('aria-pressed', scene.labels())
+el('labels').onclick = () => {
+  el('labels').setAttribute('aria-pressed', scene.labels())
+  persistStudy()
+}
 el('expand').onclick = () => {
   const full = el('stage').classList.toggle('full')
   el('expand').setAttribute('aria-label', full ? '还原场景' : '放大场景')
@@ -14453,6 +14554,7 @@ document.addEventListener('click', (e) => {
     history.replaceState(null, '', '#lab/' + lesson.id + '/' + focus)
     mountLesson()
     setView('explode')
+    persistStudy()
   }
   if (d.study === 'survey' && result?.trial && b.closest('#trialBar')) {
     const topic = {
@@ -14478,6 +14580,7 @@ document.addEventListener('click', (e) => {
     Object.assign(params(), { steady: 1, pressure: Number(d.press) })
     buildControls()
     refresh()
+    persistStudy()
   }
   if (d.part) selectPart(d.part)
   if (d.doc) {

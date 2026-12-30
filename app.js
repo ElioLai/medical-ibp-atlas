@@ -15,26 +15,98 @@ function readStudy() {
   }
 }
 const saved = readStudy()
-let design = 'gel'
+let design = saved.design === 'split' ? 'split' : 'gel'
 let lesson = lessons.find((l) => l.id === saved.lesson) || lessons[0]
 let level = [0, 1, 2, 3].includes(saved.level) ? saved.level : 0
-let answers = saved.answers || {},
+let answers = {},
   currentTab = 'lab',
   selectedPart = '',
   result,
   playing = false,
   frame,
   toastTimer
-const settings = Object.fromEntries(lessons.map((l) => [l.id, structuredClone(experiments[l.id].init)]))
+for (const { id, quiz } of lessons) {
+  const choice = saved.answers?.[id]
+  if (Number.isInteger(choice) && choice >= 0 && choice < quiz[1].length) answers[id] = choice
+}
+
+// Reuse the controls as the schema. Old or damaged preferences must not select
+// a missing apparatus, an out-of-range pressure or an invalid table index.
+function restoreSettings(id) {
+  const { init, controls } = experiments[id]
+  const p = structuredClone(init)
+  const prior = saved.settings?.[id]
+  if (!prior || typeof prior !== 'object') return p
+  for (const [, , entry] of stationRoutes[id] || []) {
+    const key = Object.hasOwn(entry, 'test') ? 'test' : 'event'
+    if (entry[key] === prior[key]) p[key] = prior[key]
+  }
+  const restore = ({ key, min, max, step, options }) => {
+    const v = prior[key]
+    if (!key || !Number.isFinite(v)) return
+    if (options) {
+      if (Number.isInteger(v) && v >= 0 && v < options.length) p[key] = v
+    } else if (v >= min && v <= max) {
+      const index = (v - min) / step
+      if (Math.abs(index - Math.round(index)) < 1e-7) p[key] = v
+    }
+  }
+  // Some selectors change the range or reveal another set of controls.
+  const variants = stationRoutes[id]?.map(([, , entry]) => ({ ...init, ...entry })) || [init]
+  for (const variant of variants) {
+    for (const { key, options } of controls(variant)) {
+      if (options) options.forEach((_, i) => controls({ ...variant, [key]: i }).forEach(restore))
+    }
+  }
+  controls(p).forEach(restore)
+  if (id === 'chain' && !p.steady) p.pressure = Math.max(30, Math.min(260, p.pressure))
+  if (id === 'damping' && prior.preset === -1) p.preset = -1
+  if (id === 'level' && prior.done === true && Number.isFinite(prior.zero) && Math.abs(prior.zero) <= 10) {
+    p.zero = prior.zero
+    p.done = true
+  }
+  if (id === 'accuracy') {
+    for (const [key, min, max] of [['sn', 0.01, 500], ['hi', 300, 3000], ['lo', -399, -30]]) {
+      const v = prior[key]
+      if (Number.isFinite(v) && v >= min && v <= max) p[key] = v
+    }
+    if ([4, 6, 8].includes(prior.exc)) p.exc = prior.exc
+  }
+  return p
+}
+const settings = Object.fromEntries(lessons.map(({ id }) => [id, restoreSettings(id)]))
 const params = () => settings[lesson.id]
 const experiment = () => experiments[lesson.id]
 const pad2 = (n) => String(n).padStart(2, '0')
 const scene = createScene(selectPart)
 const countRight = () => lessons.filter((l) => answers[l.id] === l.quiz[3]).length
-function saveStudy() {
+if (['0.5', '1', '2'].includes(saved.speed)) el('speed').value = saved.speed
+if (saved.labels === false && scene.webgl) el('labels').setAttribute('aria-pressed', scene.labels())
+if (saved.closed === true) el('workspace').classList.add('closed')
+
+function persistStudy() {
+  // Persist only scalar lesson controls. Never serialize the 15 hand-entered
+  // readings, observation forms, CSV data or a copy of the document.
+  const preferences = {}
+  for (const { id } of lessons) {
+    const values = settings[id]
+    preferences[id] = {}
+    for (const key of Object.keys(experiments[id].init)) {
+      if (Number.isFinite(values[key]) || typeof values[key] === 'boolean') preferences[id][key] = values[key]
+    }
+  }
   try {
-    localStorage.setItem(storageKey, JSON.stringify({ lesson: lesson.id, level, answers }))
-  } catch {}
+    localStorage.setItem(storageKey, JSON.stringify({
+      lesson: lesson.id, level, answers, design, settings: preferences,
+      speed: el('speed').value, labels: el('labels').getAttribute('aria-pressed') === 'true',
+      closed: el('workspace').classList.contains('closed')
+    }))
+  } catch {
+    el('progress').title = '本地存储不可用，本次进度仅在当前页面有效'
+  }
+}
+function saveStudy() {
+  persistStudy()
   el('progress').innerHTML =
     '<i style="--portion:' +
     (countRight() / lessons.length) * 100 +
@@ -381,6 +453,7 @@ el('controls').oninput = (e) => {
   }
   el('out-' + key).textContent = p[key] + ' ' + s.dataset.unit
   refresh()
+  persistStudy()
 }
 el('controls').onclick = (e) => {
   const b = e.target.closest('button')
@@ -407,6 +480,7 @@ el('controls').onclick = (e) => {
   }
   buildControls()
   refresh()
+  persistStudy()
 }
 let playProgress = 0
 function stopPlay(pause = false) {
@@ -500,6 +574,7 @@ el('trialBar').onclick = (e) => {
   openStation(lesson.id, b.dataset.station)
   history.replaceState(null, '', stationPermalink(experiment().calc(params()).trial, params()))
   mountLesson()
+  persistStudy()
 }
 el('graph').addEventListener('input', (e) => {
   if (e.target.id === 'stationScrub') seekStation(Number(e.target.value) / 1000)
@@ -508,7 +583,11 @@ el('graph').addEventListener('click', (e) => {
   const b = e.target.closest('[data-phase]')
   if (b && result.trial) seekStation(stationStep(result.trial, Number(b.dataset.phase)))
 })
-el('catalog').onclick = () => el('workspace').classList.toggle(innerWidth <= 1050 ? 'open' : 'closed')
+el('catalog').onclick = () => {
+  el('workspace').classList.toggle(innerWidth <= 1050 ? 'open' : 'closed')
+  persistStudy()
+}
+el('speed').onchange = persistStudy
 el('brand').onclick = () => route('lab')
 el('reset').onclick = () => {
   stopPlay()
@@ -519,6 +598,7 @@ el('reset').onclick = () => {
       history.replaceState(null, '', stationPermalink(result.trial, params()))
     }
     mountLesson()
+    persistStudy()
   }
   if (lesson.id === 'accuracy' && Object.keys(params().rows).length) {
     modal(
@@ -559,7 +639,10 @@ el('smaller').onclick = () => scene.scale(0.84)
 el('larger').onclick = () => scene.scale(1.2)
 el('overhead').onclick = () => scene.top()
 el('home').onclick = () => setView(scene.mode())
-el('labels').onclick = () => el('labels').setAttribute('aria-pressed', scene.labels())
+el('labels').onclick = () => {
+  el('labels').setAttribute('aria-pressed', scene.labels())
+  persistStudy()
+}
 el('expand').onclick = () => {
   const full = el('stage').classList.toggle('full')
   el('expand').setAttribute('aria-label', full ? '还原场景' : '放大场景')
@@ -600,6 +683,7 @@ document.addEventListener('click', (e) => {
     history.replaceState(null, '', '#lab/' + lesson.id + '/' + focus)
     mountLesson()
     setView('explode')
+    persistStudy()
   }
   if (d.study === 'survey' && result?.trial && b.closest('#trialBar')) {
     const topic = {
@@ -625,6 +709,7 @@ document.addEventListener('click', (e) => {
     Object.assign(params(), { steady: 1, pressure: Number(d.press) })
     buildControls()
     refresh()
+    persistStudy()
   }
   if (d.part) selectPart(d.part)
   if (d.doc) {

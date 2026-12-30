@@ -36,3 +36,21 @@
 **/private*.js
 **/__pycache__/
 **/.env*
+# Portable releases and the build SDK stay on this machine.
+/离线分发/
+/检查/
+*.nupkg
+*.exe
+*.dll
+*.zip
+!/一键打包.cmd
+!/验证离线版.cmd
+!/tools/build_portable.py
+!/tools/verify_portable.py
+!/tools/portable_guard.py
+!/tools/desktop/
+/tools/desktop/*
+!/tools/desktop/IBPAtlas.cs
+!/tools/desktop/app.manifest
+!/tools/desktop/desktop.js
+!/tools/desktop/readme.txt

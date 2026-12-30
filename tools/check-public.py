@@ -4,10 +4,22 @@ import csv
 import io
 from pathlib import Path
 import re
+import time
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 SINGLE = ROOT / "IBP-Atlas.html"
+
+
+def wait_until(page, expression, arg=None):
+    # Poll from the test driver. Playwright's in-page wait_for_function
+    # re-evaluates the predicate on later frames, which requires unsafe-eval.
+    deadline = time.monotonic() + 10
+    while time.monotonic() < deadline:
+        if page.evaluate(expression, arg):
+            return
+        page.wait_for_timeout(40)
+    raise AssertionError(f"Timed out waiting for {expression} ({arg!r})")
 
 
 def inspect_bundle():
@@ -140,7 +152,7 @@ def study_checks(page, paint):
 def station_checks(page, entry, paint, snap):
     def jump(path, key):
         page.goto(entry.as_uri() + "#lab/" + path)
-        page.wait_for_function("key=>result?.trial?.key===key", arg=key)
+        wait_until(page, "key=>result?.trial?.key===key", arg=key)
         paint()
         assert page.locator("#world canvas").count()==1
         assert page.locator("#trialBar [aria-pressed=true]").count()==1
@@ -234,21 +246,21 @@ def station_checks(page, entry, paint, snap):
     assert page.evaluate("result.trial.key==='hipot'")
     jump('emc/esu/box','esuBox')
     page.click('#trialToggle')
-    page.wait_for_function("playing && playProgress > .025")
+    wait_until(page, "playing && playProgress > .025")
     page.click('#trialToggle')
     paused=page.evaluate("playProgress")
     assert not page.evaluate("playing")
     page.click('#play')
-    page.wait_for_function("n=>playProgress>n",arg=paused)
+    wait_until(page, "n=>playProgress>n", arg=paused)
     page.locator("#stationScrub").evaluate(
         "e=>{e.value=990;e.dispatchEvent(new Event('input',{bubbles:true}))}"
     )
     assert page.evaluate("!playing && playProgress===.99")
     page.click('#play')
-    page.wait_for_function("!playing&&playProgress===1")
+    wait_until(page, "!playing&&playProgress===1")
     assert '重播' in page.inner_text('#play')
     page.click('#play')
-    page.wait_for_function("playing&&playProgress<.25")
+    wait_until(page, "playing&&playProgress<.25")
     stage(2)
     page.click('#record')
     page.click('#saveRec')
@@ -265,7 +277,7 @@ def station_checks(page, entry, paint, snap):
                 el('chartBox').getBoundingClientRect().bottom+2"""),(width,key,'clipped caption')
     page.set_viewport_size({'width':1440,'height':900})
     page.goto(entry.as_uri()+'#lab/chain')
-    page.wait_for_function("lesson.id==='chain'")
+    wait_until(page, "lesson.id==='chain'")
     page.click('#modelGuide')
     assert page.evaluate("selectedPart==='source' && !result.trial")
     print('Verified 18 configurations, changed WebGL frames on 16 active setups, playback, replays and sizing.',flush=True)
@@ -298,7 +310,7 @@ def check(browser, entry, screenshots):
         best = page.locator(".hit button").first
         assert best.get_attribute("data-lab").endswith("/" + key)
         best.click()
-        page.wait_for_function("k => currentTab === 'lab' && selectedPart === k", arg=key)
+        wait_until(page, "k => currentTab === 'lab' && selectedPart === k", arg=key)
         assert page.locator("#sceneNote [data-angle]").count() == 3
         assert page.locator("#partCard img, [data-photo]").count() == 0
         paint()
@@ -356,7 +368,7 @@ def check(browser, entry, screenshots):
         page.click('#close')
         for key in page.evaluate("lessons.map(lesson => lesson.id)"):
             page.goto(entry.as_uri() + "#lab/" + key)
-            page.wait_for_function("k => lesson.id === k", arg=key)
+            wait_until(page, "k => lesson.id === k", arg=key)
             assert page.locator("#depth button").count() == 4
             assert page.locator("#world canvas").count() == 1
             assert page.locator("#lab img").count() == 0

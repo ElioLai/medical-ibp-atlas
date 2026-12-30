@@ -2,9 +2,11 @@
 
 从凝胶剖面和分体式隔膜看压力怎样传到感压元件，再用虚拟表笔量出电阻桥的毫伏输出。适合有创血压传感器与监护设备的台架培训。
 
-**[打开在线实验室](https://eliolai.github.io/medical-ibp-atlas/)** · **[下载单文件教学版](https://raw.githubusercontent.com/ElioLai/medical-ibp-atlas/main/IBP-Atlas.html)** · [一小时带教路线](docs/guide.md) · [许可条款](LICENSE)
+**[打开在线实验室](https://eliolai.github.io/medical-ibp-atlas/)** · [一小时带教路线](docs/guide.md) · [版本说明](https://github.com/ElioLai/medical-ibp-atlas/releases/latest) · [许可条款](LICENSE)
 
-> 如果浏览器显示 HTML 源码，请右键点击下载链接，选择“链接另存为”，保留 `.html` 后缀。用 Edge 或 Chrome 打开即可离线学习。也可以下载仓库 ZIP，解压后双击 `index.html`。
+**离线下载**　[Windows 免安装版 EXE](https://github.com/ElioLai/medical-ibp-atlas/releases/latest/download/IBP-Atlas.exe) · [单文件网页 HTML](https://github.com/ElioLai/medical-ibp-atlas/releases/latest/download/IBP-Atlas.html) · [网页与使用说明 ZIP](https://github.com/ElioLai/medical-ibp-atlas/releases/latest/download/IBP-Atlas-HTML.zip)
+
+三个版本任选一个即可。Windows 电脑可直接运行 EXE。使用浏览器时，下载 HTML 或解压 ZIP，再用 Edge 或 Chrome 打开网页。转发给同事建议选 ZIP。
 
 ![三维实验台、模拟动脉压波形和激励设置](docs/lab.png)
 
@@ -82,6 +84,35 @@ node tools/test-calculations.cjs
 
 可选的浏览器测试需安装 Python Playwright。已安装 Edge 的电脑可运行 `python -B tools/check-public.py --channel msedge`。使用 Playwright 自带的 Chromium 时省略 `--channel msedge`。附加 `--screenshots` 可从离线教学版重新生成本页的模型预览图。
 
+## Windows 离线分发
+
+直接使用请从 [Releases](https://github.com/ElioLai/medical-ibp-atlas/releases/latest) 下载下表中的任一文件。
+
+| 文件 | 怎样使用 |
+| --- | --- |
+| `IBP-Atlas.exe` | 单独复制到 Windows 电脑，双击打开独立窗口。右上角「离线版」可看版本、更新说明、许可并另存一份干净的网页。窄窗口中点下载图标。 |
+| `IBP-Atlas.html` | 用 Edge 或 Chrome 打开。建议保存在固定路径，完整三维交互需要 WebGL。 |
+| `IBP-Atlas-HTML.zip` | 适合转发。解压后打开网页，包内另有 `README.txt`。 |
+
+桌面程序使用系统的 .NET Framework 和 WebView2 Runtime，不安装服务，不下载运行时。缺少 WebView2 时可选择用系统浏览器打开内置网页。手动访问外部资料链接才需要网络。课程内没有标准原件、客户资料、原页索引或实拍照片。
+
+学习进度、已读清单、实验设置和演示偏好只保存在当前用户的本地配置中。桌面版与网页版分别保存。更新 EXE 时关闭窗口再替换文件即可。网页版请沿用同一浏览器配置和文件路径，隐私模式或清除浏览数据可能导致进度丢失。逐点表中的手填值、观察和备注请在刷新或关闭前导出 CSV。转发时请选择原始分发文件或「另存单文件网页」，单独保管个人导出的 CSV。
+
+### 维护者
+
+下载完整源码后，双击 [一键打包.cmd](一键打包.cmd)，三个文件会一起生成在项目的 `离线分发` 目录。再次打包前请先关闭该目录中的程序。打包不会提交到 Git 或发布网站。
+
+构建机使用 Windows、Python 3.10+、PyMuPDF 和 .NET Framework 的 C# 编译器。生成图标时直接转换课程的 SVG。首次构建如无缓存，将从 NuGet 获取指定版本的 WebView2 SDK 并校验 SHA-256。之后可全程断网构建。缓存保存在 `检查/便携版/sdk`，程序运行不需要该目录。
+
+```powershell
+python -B -X utf8 tools/build_portable.py --offline
+python -B -X utf8 tools/verify_portable.py --chrome
+```
+
+双击 [验证离线版.cmd](验证离线版.cmd) 可检查发行文件、用独立配置启动 Edge 和实际 EXE，并验证断网操作、四类 CSV、重开恢复和共享副本。需要 Python Playwright、pywin32、Edge 与 WebView2 Runtime。命令行附加 `--chrome` 可再测 Chrome。只做文件检查可用 `--files-only`。测试会在临时目录重编译比对，并短暂打开本次测试程序的原生保存窗口。
+
+课程与在线入口共用源码。新增脚本或样式时请同步核对 `tools/portable_guard.py` 的允许清单。分发脚本只构建公开课程，不读取本机原件和私有索引。发布新版本时同步维护 `tools/desktop/desktop.js` 中的更新说明及 `readme.txt`。
+
 ## 许可
 
 本项目采用 **[MIT + Commons Clause 1.0](LICENSE)**。允许个人和企业内部使用、修改、分享，也允许集成到主要价值独立于本软件的商业产品中。禁止直接销售或换名销售本软件，禁止对价值全部或主要来自本软件功能的产品或服务收费。分发时请保留版权声明与完整许可条件。
@@ -90,4 +121,4 @@ Internal business use and commercial integration into independently valuable pro
 
 除颤试验仪外壳、端口和旋钮复用自 [Medical Defib Atlas](https://github.com/ElioLai/medical-defib-atlas)，详见[原项目许可](vendor/defib-atlas.LICENSE.txt)。有创压专用场景、面板与时间演示在本项目中实现。
 
-仪器与场景中的部分模型改编自 [Medical Alarm Atlas](https://github.com/ElioLai/medical-alarm-atlas) 和 [Medical EMC Atlas](https://github.com/ElioLai/medical-emc-atlas)。各自许可见 [Alarm Atlas](vendor/alarm-atlas.LICENSE.txt)、[EMC Atlas](vendor/emc-atlas.LICENSE.txt) 和 [Three.js](vendor/three.LICENSE.txt)。标准及其名称归各权利人所有。
+桌面外壳、打包方案和部分模型改编自 [Medical Alarm Atlas](https://github.com/ElioLai/medical-alarm-atlas)。部分仪器与场景改编自 [Medical EMC Atlas](https://github.com/ElioLai/medical-emc-atlas)。各自许可见 [Alarm Atlas](vendor/alarm-atlas.LICENSE.txt)、[EMC Atlas](vendor/emc-atlas.LICENSE.txt) 和 [Three.js](vendor/three.LICENSE.txt)。WebView2 SDK 的许可与声明随 EXE 提供。标准及其名称归各权利人所有。

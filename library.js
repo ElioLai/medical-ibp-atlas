@@ -1,4 +1,4 @@
-const folder = '有创压 Atlas 本机资料/原页/'
+const folder = document.querySelector('script[data-pages]')?.dataset.pages || ''
 const docURLs = {
   tube: 'https://std.samr.gov.cn/hb/search/stdHBDetailedCNF?id=8B1827F1F775BB19E05397BE0A0AB44A',
   s: 'https://std.samr.gov.cn/hb/search/stdHBDetailed?id=41516D3BB21E1C3AE06397BE0A0A3FB7',
